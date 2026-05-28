@@ -1,0 +1,2434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<title>Sparky Invoice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230EA5E9'/%3E%3Cpath d='M18 6L9 18h6l-2 8 10-12h-6l1-8z' fill='white'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --bg: #f8fafc;
+    --bg-elev: #ffffff;
+    --bg-soft: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-soft: #475569;
+    --text-muted: #64748b;
+    --accent: #0ea5e9;
+    --accent-strong: #0284c7;
+    --accent-soft: #e0f2fe;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --ok: #059669;
+    --ok-soft: #d1fae5;
+    --shadow-sm: 0 1px 2px rgba(15,23,42,.06);
+    --shadow: 0 4px 12px rgba(15,23,42,.08);
+    --shadow-lg: 0 12px 32px rgba(15,23,42,.12);
+    --radius: 10px;
+    --radius-sm: 6px;
+    --radius-lg: 16px;
+    --sidebar-w: 240px;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1220;
+    --bg-elev: #111a2e;
+    --bg-soft: #172033;
+    --border: #1f2a44;
+    --border-strong: #2d3a5c;
+    --text: #e2e8f0;
+    --text-soft: #cbd5e1;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-strong: #0ea5e9;
+    --accent-soft: rgba(56,189,248,.15);
+    --danger: #f87171;
+    --danger-soft: rgba(248,113,113,.15);
+    --warn: #fbbf24;
+    --warn-soft: rgba(251,191,36,.15);
+    --ok: #34d399;
+    --ok-soft: rgba(52,211,153,.15);
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
+    --shadow: 0 4px 12px rgba(0,0,0,.4);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,.5);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0b1220;
+      --bg-elev: #111a2e;
+      --bg-soft: #172033;
+      --border: #1f2a44;
+      --border-strong: #2d3a5c;
+      --text: #e2e8f0;
+      --text-soft: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-strong: #0ea5e9;
+      --accent-soft: rgba(56,189,248,.15);
+      --danger: #f87171;
+      --danger-soft: rgba(248,113,113,.15);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251,191,36,.15);
+      --ok: #34d399;
+      --ok-soft: rgba(52,211,153,.15);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
+      --shadow: 0 4px 12px rgba(0,0,0,.4);
+      --shadow-lg: 0 12px 32px rgba(0,0,0,.5);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font-family: inherit; cursor: pointer; }
+  input, select, textarea {
+    font-family: inherit; font-size: 14px;
+    background: var(--bg-elev); color: var(--text);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+    border-color: var(--accent);
+  }
+  button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  textarea { min-height: 80px; resize: vertical; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--text-soft); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .03em; }
+
+  .app {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    min-height: 100vh;
+  }
+  .sidebar {
+    background: var(--bg-elev);
+    border-right: 1px solid var(--border);
+    padding: 20px 14px;
+    display: flex; flex-direction: column;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 8px 22px;
+    font-weight: 800; font-size: 17px;
+    letter-spacing: -.01em;
+  }
+  .brand-mark {
+    width: 32px; height: 32px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: grid; place-items: center;
+    color: white;
+    box-shadow: var(--shadow-sm);
+  }
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav button {
+    display: flex; align-items: center; gap: 10px;
+    background: transparent; border: 0;
+    color: var(--text-soft);
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 500;
+    text-align: left;
+    transition: background .12s, color .12s;
+  }
+  .nav button:hover { background: var(--bg-soft); color: var(--text); }
+  .nav button.active { background: var(--accent-soft); color: var(--accent-strong); font-weight: 600; }
+  [data-theme="dark"] .nav button.active { color: var(--accent); }
+  .nav-icon { width: 18px; height: 18px; flex-shrink: 0; }
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .theme-toggle {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: var(--bg-soft); border: 0;
+    color: var(--text-soft); padding: 8px;
+    border-radius: var(--radius-sm);
+    font-size: 12px; font-weight: 500;
+  }
+  .theme-toggle:hover { color: var(--text); }
+
+  .main { padding: 28px 32px 60px; max-width: 1180px; margin: 0 auto; width: 100%; }
+  .page-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .page-title { font-size: 22px; font-weight: 700; letter-spacing: -.01em; margin: 0; }
+  .page-subtitle { font-size: 13px; color: var(--text-muted); margin-top: 4px; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 14px; font-weight: 500;
+    transition: background .14s ease, border-color .14s ease, box-shadow .14s ease, transform .08s ease, color .14s ease;
+  }
+  .btn:hover { background: var(--bg-soft); border-color: var(--text-soft); box-shadow: var(--shadow-sm); }
+  .btn:active { transform: translateY(1px); box-shadow: none; }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--accent); border-color: var(--accent); color: white;
+  }
+  .btn-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); box-shadow: 0 4px 14px rgba(14,165,233,.28); }
+  .btn-danger { color: var(--danger); border-color: var(--danger-soft); }
+  .btn-danger:hover { background: var(--danger-soft); }
+  .btn-ghost { background: transparent; border-color: transparent; color: var(--text-soft); }
+  .btn-ghost:hover { background: var(--bg-soft); color: var(--text); }
+  .btn-sm { padding: 5px 10px; font-size: 13px; }
+  .btn-icon { padding: 6px; width: 30px; height: 30px; }
+
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+  .card-pad { padding: 20px; }
+
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 14px; margin-bottom: 24px;
+  }
+  .stat { padding: 16px 18px; }
+  .stat-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+  .stat-value { font-size: 26px; font-weight: 700; margin-top: 6px; letter-spacing: -.02em; }
+  .stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  th { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .03em; background: var(--bg-soft); }
+  tbody tr { transition: background .1s; }
+  tbody tr:hover { background: var(--bg-soft); cursor: pointer; }
+  tbody tr.no-hover { cursor: default; }
+  tbody tr.no-hover:hover { background: transparent; }
+  td.right, th.right { text-align: right; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .empty-state {
+    text-align: center; padding: 48px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state h3 { color: var(--text); margin: 0 0 8px; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+  }
+  .badge-draft { background: var(--bg-soft); color: var(--text-soft); }
+  .badge-sent { background: var(--accent-soft); color: var(--accent-strong); }
+  [data-theme="dark"] .badge-sent { color: var(--accent); }
+  .badge-paid { background: var(--ok-soft); color: var(--ok); }
+  .badge-overdue { background: var(--danger-soft); color: var(--danger); }
+  .badge-accepted { background: var(--ok-soft); color: var(--ok); }
+  .badge-declined { background: var(--danger-soft); color: var(--danger); }
+  .badge-converted { background: var(--accent-soft); color: var(--accent-strong); }
+  [data-theme="dark"] .badge-converted { color: var(--accent); }
+  .badge-expired { background: var(--warn-soft); color: var(--warn); }
+
+  .form-grid { display: grid; gap: 14px; }
+  .form-grid-2 { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) {
+    .form-grid-2, .form-grid-3 { grid-template-columns: 1fr; }
+  }
+  .field-group { display: flex; flex-direction: column; }
+
+  .section-title {
+    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em;
+    color: var(--text-soft); margin: 0 0 12px;
+  }
+  .section + .section { margin-top: 26px; }
+
+  .line-items { width: 100%; }
+  .line-items thead th { background: transparent; padding: 6px 8px; }
+  .line-items td { padding: 6px 4px; border-bottom: 1px dashed var(--border); vertical-align: top; }
+  .line-items input, .line-items select, .line-items textarea {
+    padding: 6px 8px; font-size: 13px; min-height: 32px;
+  }
+  .line-items .col-desc { width: 36%; }
+  .line-items .col-qty { width: 90px; }
+  .line-items .col-rate { width: 110px; }
+  .line-items .col-amt { width: 110px; text-align: right; font-variant-numeric: tabular-nums; padding-right: 8px; padding-top: 12px; font-weight: 500; }
+  .line-items .col-act { width: 36px; }
+  .line-items .row-controls { display: flex; gap: 6px; margin-top: 4px; }
+  .line-items .row-controls label { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; text-transform: none; letter-spacing: 0; color: var(--text-muted); margin: 0; font-weight: 500; }
+  .line-items .row-controls input[type=checkbox] { width: auto; margin: 0; }
+  .ll-divider { height: 1px; background: var(--border); margin: 8px 0; }
+
+  .totals { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; margin-top: 16px; }
+  .total-row { display: flex; gap: 24px; min-width: 280px; justify-content: space-between; font-variant-numeric: tabular-nums; }
+  .total-row.grand { font-size: 18px; font-weight: 700; border-top: 2px solid var(--text); padding-top: 8px; margin-top: 4px; }
+
+  .pill-row { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,.55);
+    backdrop-filter: blur(4px);
+    display: grid; place-items: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal {
+    background: var(--bg-elev);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    max-width: 520px;
+    width: 100%;
+    max-height: 90vh;
+    overflow: auto;
+    padding: 24px;
+  }
+  .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .modal-title { font-size: 17px; font-weight: 700; margin: 0; }
+
+  .toast-wrap { position: fixed; bottom: 18px; right: 18px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--text); color: var(--bg-elev);
+    padding: 10px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    animation: slideIn .2s ease-out;
+  }
+  .toast.toast-ok { background: var(--ok); color: white; }
+  .toast.toast-err { background: var(--danger); color: white; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+  .paper-tray {
+    padding: 0;
+    border-radius: var(--radius);
+  }
+  [data-theme="dark"] .paper-tray {
+    background: var(--bg-soft);
+    padding: 24px;
+    border-radius: var(--radius-lg);
+  }
+  .invoice-paper {
+    background: white;
+    color: #0f172a;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 48px 52px;
+    max-width: 820px;
+    margin: 0 auto;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  [data-theme="dark"] .invoice-paper {
+    background: #fff;
+    color: #0f172a;
+    box-shadow: 0 12px 36px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.3);
+  }
+  .invoice-paper .doc-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 32px; padding-bottom: 22px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .invoice-paper .biz-block { max-width: 60%; }
+  .invoice-paper .biz-name { font-size: 20px; font-weight: 800; letter-spacing: -.01em; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; color: #0f172a; }
+  .invoice-paper .biz-name img { max-height: 48px; max-width: 160px; object-fit: contain; }
+  .invoice-paper .biz-meta { font-size: 12px; color: #334155; line-height: 1.6; }
+  .invoice-paper .doc-block { text-align: right; }
+  .invoice-paper .doc-type { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: #64748b; margin: 0 0 4px; text-transform: uppercase; }
+  .invoice-paper .doc-num { font-size: 30px; color: #0f172a; font-weight: 800; letter-spacing: -.02em; line-height: 1; margin-bottom: 14px; }
+  .invoice-paper .doc-dates { margin-top: 0; font-size: 12px; color: #334155; display: inline-grid; grid-auto-flow: row; gap: 3px; text-align: right; }
+  .invoice-paper .doc-dates div { margin: 0; }
+  .invoice-paper .doc-dates strong { color: #64748b; margin-right: 8px; font-weight: 600; text-transform: uppercase; font-size: 10px; letter-spacing: .05em; }
+
+  .invoice-paper .addr-block {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+    margin-bottom: 28px;
+  }
+  .invoice-paper .addr-block h4 { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .07em; margin: 0 0 6px; font-weight: 700; }
+  .invoice-paper .addr-block .who { font-weight: 700; font-size: 14px; color: #0f172a; }
+  .invoice-paper .addr-block .a-meta { font-size: 12px; color: #334155; white-space: pre-line; }
+
+  .invoice-paper table.items {
+    width: 100%; border-collapse: collapse; margin-bottom: 18px;
+  }
+  .invoice-paper table.items th {
+    text-align: left; font-size: 11px; color: #475569; padding: 9px 6px;
+    border-bottom: 1.5px solid #0f172a; text-transform: uppercase; letter-spacing: .05em;
+    background: transparent; font-weight: 700;
+  }
+  .invoice-paper table.items th.r, .invoice-paper table.items td.r { text-align: right; font-variant-numeric: tabular-nums; }
+  .invoice-paper table.items td { padding: 10px 6px; border-bottom: 1px solid #e2e8f0; vertical-align: top; font-size: 13px; }
+  .invoice-paper table.items td.desc small { color: #64748b; display: block; font-size: 11px; }
+
+  .invoice-paper .totals-block {
+    display: flex; justify-content: flex-end; margin-bottom: 26px;
+  }
+  .invoice-paper .totals-block table { min-width: 320px; background: #f8fafc; border-radius: 10px; padding: 14px 18px; }
+  .invoice-paper .totals-block td { padding: 5px 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .invoice-paper .totals-block td.lbl { color: #475569; padding-right: 28px; }
+  .invoice-paper .totals-block td.amt { text-align: right; }
+  .invoice-paper .totals-block tr.grand td { font-weight: 800; font-size: 18px; padding-top: 10px; border-top: 1.5px solid #cbd5e1; color: #0f172a; }
+  .invoice-paper .totals-block tr.grand td.lbl { text-transform: uppercase; letter-spacing: .04em; font-size: 11px; color: #475569; font-weight: 700; }
+  .invoice-paper .from-est { font-size: 11px; color: #64748b; margin-top: 2px; }
+
+  .invoice-paper .notes-block { margin-bottom: 28px; font-size: 12px; color: #334155; line-height: 1.6; }
+  .invoice-paper .notes-block h4 { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .07em; margin: 0 0 6px; font-weight: 700; }
+  .invoice-paper .pay-instr { background: #f1f5f9; border-left: 3px solid #0EA5E9; padding: 10px 14px; border-radius: 6px; margin-top: 10px; }
+
+  .invoice-paper .tdlr-line { font-size: 10px; color: #64748b; margin-top: 14px; padding: 8px 12px; background: #f1f5f9; border-radius: 6px; text-align: center; }
+  .invoice-paper .super-line { font-size: 11px; color: #475569; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #e2e8f0; }
+  .invoice-paper .super-line strong { color: #0f172a; }
+  .invoice-paper .sig-block {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 32px;
+    border-top: 1px solid #e2e8f0; padding-top: 18px; margin-top: 24px;
+  }
+  .invoice-paper .sig-line { border-bottom: 1px solid #334155; padding-bottom: 30px; margin-bottom: 4px; }
+  .invoice-paper .sig-label { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .06em; }
+
+  .invoice-paper .footer { text-align: center; margin-top: 28px; font-size: 11px; color: #64748b; padding-top: 14px; border-top: 1px solid #e2e8f0; }
+
+  .doc-actions { display: flex; gap: 8px; flex-wrap: wrap; max-width: 820px; margin: 0 auto 14px; }
+
+  .toolbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+  .toolbar input[type=search] { max-width: 280px; }
+
+  .help-text { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  @media (max-width: 800px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar {
+      position: fixed; left: 0; right: 0; top: 0;
+      flex-direction: row;
+      height: auto;
+      padding: 8px 12px;
+      gap: 4px;
+      align-items: center;
+      z-index: 10;
+      overflow-x: auto;
+    }
+    .brand { padding: 0 8px 0 0; flex-shrink: 0; font-size: 15px; }
+    .brand-mark { width: 28px; height: 28px; }
+    .nav { flex-direction: row; gap: 4px; flex: 1; }
+    .nav button { padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+    .nav button span:not(.nav-icon) { display: none; }
+    .sidebar-footer { display: none; }
+    .main { padding: 76px 16px 40px; }
+    .invoice-paper { padding: 28px 22px; }
+    .invoice-paper .doc-head, .invoice-paper .addr-block, .invoice-paper .sig-block { grid-template-columns: 1fr; display: block; }
+    .invoice-paper .doc-block { text-align: left; margin-top: 16px; }
+    .invoice-paper .addr-block > div + div { margin-top: 14px; }
+
+    /* Stack line items vertically on phone */
+    .line-items thead { display: none; }
+    .line-items, .line-items tbody, .line-items tr { display: block; }
+    .line-items tr { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+    .line-items td { display: block; padding: 4px 0 !important; border: 0 !important; width: 100% !important; }
+    .line-items td.col-desc { padding-bottom: 8px !important; }
+    .line-items td.col-qty, .line-items td.col-rate { display: inline-block; width: calc(50% - 4px) !important; }
+    .line-items td.col-qty::before { content: "Qty / Hrs"; display: block; font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-bottom: 2px; }
+    .line-items td.col-rate::before { content: "Rate"; display: block; font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; margin-bottom: 2px; }
+    .line-items td.col-amt { text-align: right !important; padding-top: 8px !important; border-top: 1px dashed var(--border) !important; margin-top: 6px; font-weight: 700; font-size: 15px; }
+    .line-items td.col-amt::before { content: "Amount"; float: left; font-size: 10px; color: var(--text-muted); text-transform: uppercase; font-weight: 600; line-height: 21px; }
+    .line-items td.col-act { position: absolute; right: 12px; margin-top: -4px; width: auto !important; }
+    .line-items tr { position: relative; }
+    .line-items input, .line-items select { min-height: 38px !important; font-size: 14px !important; }
+  }
+
+  /* PRINT STYLES */
+  @media print {
+    @page { size: letter; margin: 0.5in; }
+    body { background: white !important; color: #0f172a !important; }
+    .sidebar, .doc-actions, .toast-wrap, .modal-backdrop, .page-header, .backup-banner { display: none !important; }
+    .app { display: block; }
+    .main { padding: 0 !important; max-width: none; }
+    .paper-tray { background: white !important; padding: 0 !important; }
+    .invoice-paper {
+      box-shadow: none !important;
+      border: 0 !important;
+      padding: 0 !important;
+      max-width: none !important;
+      margin: 0 !important;
+      page-break-inside: avoid;
+    }
+    .invoice-paper .totals-block table { background: transparent !important; padding: 0 !important; }
+    .invoice-paper table.items th, .invoice-paper table.items td { padding: 8px 4px; }
+    .hide-on-print { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="modal-root"></div>
+<div id="toast-root" class="toast-wrap" role="status" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+"use strict";
+
+// =============================================================================
+// STORAGE / STATE
+// =============================================================================
+
+const STORAGE_KEY = "sparky-invoice-v1";
+const SCHEMA_VERSION = 1;
+
+const ICONS = {
+  dashboard: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>',
+  invoice: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6M9 9h2"/></svg>',
+  estimate: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+  customer: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  item: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>',
+  settings: '<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M14 2L4 14h6l-2 8 10-12h-6l2-8z"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  trash: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+  pencil: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>',
+  print: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',
+  download: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+};
+
+function defaultState() {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    settings: {
+      businessName: "",
+      ownerName: "",
+      address: "",
+      city: "",
+      state: "TX",
+      zip: "",
+      phone: "",
+      email: "",
+      licenseNumber: "",
+      licenseLabel: "TX TDLR License #",
+      isApprentice: false,
+      supervisingMasterName: "",
+      supervisingMasterLicense: "",
+      logoDataUrl: "",
+      defaultHourlyRate: 65,
+      diagnosticHourlyRate: 85,
+      defaultTaxRate: 8.25,
+      laborTaxableDefault: false,
+      defaultJobType: "residential-repair",
+      showTdlrInfo: true,
+      tdlrComplaintLine: "Complaints: Texas Dept of Licensing & Regulation · 1-800-803-9202 · tdlr.texas.gov",
+      paymentTerms: "Net 15",
+      paymentInstructions: "Make checks payable to your business name. Venmo/CashApp accepted (handle in notes).",
+      invoiceFooterNote: "90-day workmanship warranty on labor. Materials carry manufacturer warranty only. Work performed to NEC 2023.",
+      estimateFooterNote: "Estimate valid 30 days. Materials priced at time of quote; subject to change at install. 50% deposit required on jobs over $1,000.",
+      nextInvoiceNumber: 1001,
+      nextEstimateNumber: 2001,
+      lastExportAt: "",
+      theme: "auto",
+    },
+    customers: [],
+    items: defaultItems(),
+    invoices: [],
+    estimates: [],
+  };
+}
+
+function defaultItems() {
+  const HR = 65;
+  const DIAG = 85;
+  return [
+    { id: uid(), name: "Service call / minimum dispatch", type: "flat", defaultQty: 1, defaultPrice: 95, taxable: false, description: "Covers first 30 min on-site + travel" },
+    { id: uid(), name: "Diagnostic / troubleshooting (hourly)", type: "labor", defaultQty: 1, defaultPrice: DIAG, taxable: false, description: "Open-ended diagnostic; 1 hr minimum" },
+    { id: uid(), name: "Standard outlet install (existing circuit)", type: "labor", defaultQty: 0.5, defaultPrice: HR, taxable: false, description: "Install single duplex receptacle on existing circuit" },
+    { id: uid(), name: "Standard receptacle (material)", type: "material", defaultQty: 1, defaultPrice: 5, taxable: true, description: "15A/20A TR duplex receptacle" },
+    { id: uid(), name: "New outlet circuit run", type: "labor", defaultQty: 2, defaultPrice: HR, taxable: false, description: "Run new 15A/20A circuit panel→receptacle" },
+    { id: uid(), name: "GFCI outlet replacement", type: "labor", defaultQty: 0.5, defaultPrice: HR, taxable: false, description: "Replace standard outlet with GFCI" },
+    { id: uid(), name: "GFCI outlet (material)", type: "material", defaultQty: 1, defaultPrice: 28, taxable: true, description: "20A WR/TR GFCI receptacle" },
+    { id: uid(), name: "Light fixture install (customer-supplied)", type: "labor", defaultQty: 1, defaultPrice: HR, taxable: false, description: "Install on existing box" },
+    { id: uid(), name: "Recessed can light install", type: "labor", defaultQty: 0.75, defaultPrice: HR, taxable: false, description: "Per can, includes wiring" },
+    { id: uid(), name: "Ceiling fan install (existing fan-rated box)", type: "labor", defaultQty: 1, defaultPrice: HR, taxable: false, description: "Box already rated for fan" },
+    { id: uid(), name: "Ceiling fan install (new fan-rated box)", type: "labor", defaultQty: 2.5, defaultPrice: HR, taxable: false, description: "Add fan-rated box; add hours if attic pull/no wiring" },
+    { id: uid(), name: "Breaker replacement (15-20A single-pole)", type: "labor", defaultQty: 0.5, defaultPrice: HR, taxable: false, description: "Replace single-pole breaker" },
+    { id: uid(), name: "Standard breaker (material)", type: "material", defaultQty: 1, defaultPrice: 22, taxable: true, description: "15A/20A single-pole, QO/Homeline compatible" },
+    { id: uid(), name: "Panel inspection / safety check", type: "flat", defaultQty: 1, defaultPrice: 125, taxable: false, description: "Full panel + bonding inspection, written report" },
+    { id: uid(), name: "Dedicated 20A appliance circuit", type: "labor", defaultQty: 1.5, defaultPrice: HR, taxable: false, description: "Microwave/disposal/fridge; includes receptacle" },
+    { id: uid(), name: "240V appliance outlet (dryer/range)", type: "labor", defaultQty: 2, defaultPrice: HR, taxable: false, description: "Install 30A/50A 240V receptacle" },
+    { id: uid(), name: "Smoke / CO detector hardwire install", type: "labor", defaultQty: 0.75, defaultPrice: HR, taxable: false, description: "Per unit; hardwired w/ interconnect + battery backup" },
+    { id: uid(), name: "Hardwired smoke/CO detector (material)", type: "material", defaultQty: 1, defaultPrice: 35, taxable: true, description: "Interconnected smoke/CO unit" },
+    { id: uid(), name: "EV charger circuit (Level 2, 50A)", type: "labor", defaultQty: 5, defaultPrice: HR, taxable: false, description: "50A circuit + NEMA 14-50; +hr if attic/exterior run" },
+    { id: uid(), name: "EV charger circuit (materials)", type: "material", defaultQty: 1, defaultPrice: 450, taxable: true, description: "6 AWG copper, 2-pole 50A, 14-50 outlet, whip/conduit. Add per-ft on long runs." },
+    { id: uid(), name: "Hot tub / spa disconnect (60A GFCI, NEC 680)", type: "labor", defaultQty: 3, defaultPrice: HR, taxable: false, description: "Disconnect, bonding, GFCI breaker" },
+    { id: uid(), name: "Hot tub disconnect (materials)", type: "material", defaultQty: 1, defaultPrice: 185, taxable: true, description: "60A GFCI disconnect + breaker" },
+    { id: uid(), name: "Sub-panel install (100A feeder)", type: "labor", defaultQty: 6, defaultPrice: HR, taxable: false, description: "Residential sub-panel, no new service drop" },
+    { id: uid(), name: "Sub-panel (materials)", type: "material", defaultQty: 1, defaultPrice: 325, taxable: true, description: "100A panel, feeder cable, breakers, lugs" },
+    { id: uid(), name: "Whole-home surge protector install", type: "labor", defaultQty: 1, defaultPrice: HR, taxable: false, description: "Type 2 SPD on main panel" },
+    { id: uid(), name: "Surge protector (material)", type: "material", defaultQty: 1, defaultPrice: 220, taxable: true, description: "Type 2 whole-home SPD (Eaton/Siemens)" },
+    { id: uid(), name: "Doorbell transformer replacement", type: "labor", defaultQty: 0.5, defaultPrice: HR, taxable: false, description: "Often needed for Nest/Ring upgrades" },
+    { id: uid(), name: "Doorbell transformer (material)", type: "material", defaultQty: 1, defaultPrice: 25, taxable: true, description: "24V doorbell transformer" },
+    { id: uid(), name: "Attic / wall pull surcharge", type: "labor", defaultQty: 1, defaultPrice: HR, taxable: false, description: "Per long home-run through insulation/finished wall" },
+    { id: uid(), name: "Permit fee passthrough", type: "flat", defaultQty: 1, defaultPrice: 0, taxable: false, description: "Billed at actual city/county cost — fill in per job" },
+    { id: uid(), name: "Wire / general consumables", type: "material", defaultQty: 1, defaultPrice: 35, taxable: true, description: "Misc Romex, wire nuts, boxes, fasteners. Itemize large wire runs separately." },
+  ];
+}
+
+function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); }
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaultState();
+    const data = JSON.parse(raw);
+    if (data.schemaVersion !== SCHEMA_VERSION) return migrate(data);
+    return Object.assign(defaultState(), data, {
+      settings: Object.assign(defaultState().settings, data.settings || {}),
+    });
+  } catch (e) {
+    console.warn("State load failed, resetting", e);
+    return defaultState();
+  }
+}
+
+function migrate(data) {
+  return Object.assign(defaultState(), data, { schemaVersion: SCHEMA_VERSION });
+}
+
+let state = loadState();
+let saveTimer = null;
+function saveState() {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      toast("Save failed — storage full?", "err");
+      console.error(e);
+    }
+  }, 100);
+}
+
+// =============================================================================
+// UTILITIES
+// =============================================================================
+
+function fmtMoney(n) {
+  const v = Number(n) || 0;
+  return v.toLocaleString("en-US", { style: "currency", currency: "USD" });
+}
+function fmtDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso + (iso.length === 10 ? "T00:00:00" : ""));
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+}
+function todayISO() {
+  const d = new Date();
+  return d.toISOString().slice(0, 10);
+}
+function addDaysISO(iso, days) {
+  const d = new Date(iso + "T00:00:00");
+  d.setDate(d.getDate() + Number(days || 0));
+  return d.toISOString().slice(0, 10);
+}
+function escapeHtml(s) {
+  if (s == null) return "";
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function nl2br(s) {
+  return escapeHtml(s).replace(/\n/g, "<br>");
+}
+function parseDaysFromTerms(terms) {
+  const m = String(terms || "").match(/(\d+)/);
+  if (m) return parseInt(m[1], 10);
+  if (/receipt/i.test(terms)) return 0;
+  return 15;
+}
+
+function jobTypeHelp(jt) {
+  if (jt === "new-construction") return "TX: labor non-taxable. Materials taxed depending on contract type — confirm with your supervising master.";
+  if (jt === "non-residential-repair") return "TX: labor on commercial repair IS taxable. Auto-flips labor lines to taxable below.";
+  return "TX: labor on residential repair/remodel is non-taxable. Materials are taxable.";
+}
+
+function jobTypeLabel(jt) {
+  if (jt === "new-construction") return "New construction";
+  if (jt === "non-residential-repair") return "Non-residential repair";
+  return "Residential repair";
+}
+
+const SAFE_LOGO_PREFIXES = [
+  "data:image/png;base64,",
+  "data:image/jpeg;base64,",
+  "data:image/jpg;base64,",
+  "data:image/gif;base64,",
+  "data:image/webp;base64,",
+];
+function isSafeLogoDataUrl(s) {
+  if (!s) return true;
+  if (typeof s !== "string") return false;
+  return SAFE_LOGO_PREFIXES.some((p) => s.startsWith(p));
+}
+
+function toast(msg, kind = "ok", ms = 2400) {
+  const root = document.getElementById("toast-root");
+  const el = document.createElement("div");
+  el.className = "toast toast-" + kind;
+  el.textContent = msg;
+  root.appendChild(el);
+  setTimeout(() => {
+    el.style.opacity = "0";
+    el.style.transition = "opacity .2s";
+    setTimeout(() => el.remove(), 220);
+  }, ms);
+}
+
+function confirmDialog(message, onYes, opts = {}) {
+  const title = opts.title || "Are you sure?";
+  const yesLabel = opts.yesLabel || "Confirm";
+  const danger = opts.danger;
+  const modal = document.getElementById("modal-root");
+  modal.innerHTML = `
+    <div class="modal-backdrop">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" style="max-width:440px">
+        <div class="modal-header"><h3 class="modal-title" id="confirm-title">${escapeHtml(title)}</h3></div>
+        <div style="color:var(--text-soft);margin-bottom:18px">${escapeHtml(message)}</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn" data-close>Cancel</button>
+          <button class="btn ${danger ? "btn-danger" : "btn-primary"}" id="confirm-yes">${escapeHtml(yesLabel)}</button>
+        </div>
+      </div>
+    </div>`;
+  setupModalCloseHandlers(modal);
+  modal.querySelector("#confirm-yes").addEventListener("click", () => {
+    modal.innerHTML = "";
+    onYes();
+  });
+}
+
+// =============================================================================
+// CALCULATIONS
+// =============================================================================
+
+function lineAmount(line) {
+  const qty = Number(line.qty) || 0;
+  const rate = Number(line.rate) || 0;
+  const markup = Number(line.markup) || 0;
+  const base = qty * rate;
+  return Math.round((base * (1 + markup / 100)) * 100) / 100;
+}
+
+function computeTotals(doc) {
+  let subtotal = 0;
+  let taxable = 0;
+  for (const line of doc.lineItems || []) {
+    const amt = lineAmount(line);
+    subtotal += amt;
+    if (line.taxable) taxable += amt;
+  }
+  const tax = Math.round(taxable * (Number(doc.taxRate) || 0)) / 100;
+  const total = Math.round((subtotal + tax) * 100) / 100;
+  return {
+    subtotal: Math.round(subtotal * 100) / 100,
+    taxable: Math.round(taxable * 100) / 100,
+    tax,
+    total,
+  };
+}
+
+function deriveInvoiceStatus(inv) {
+  if (inv.status === "paid") return "paid";
+  if (inv.status === "draft") return "draft";
+  // sent → maybe overdue
+  if (inv.dueDate && inv.dueDate < todayISO()) return "overdue";
+  return inv.status || "draft";
+}
+
+function deriveEstimateStatus(est) {
+  if (est.status === "accepted" || est.status === "declined" || est.status === "converted" || est.status === "draft") return est.status;
+  if (est.expiresAt && est.expiresAt < todayISO()) return "expired";
+  return est.status || "draft";
+}
+
+// =============================================================================
+// ROUTER
+// =============================================================================
+
+let route = parseRoute(location.hash);
+function parseRoute(hash) {
+  const h = (hash || "").replace(/^#\/?/, "");
+  if (!h) return { view: "dashboard" };
+  const parts = h.split("/");
+  return { view: parts[0], id: parts[1], action: parts[2], parts };
+}
+function goto(path) {
+  location.hash = "#/" + path.replace(/^\/+/, "");
+}
+window.addEventListener("hashchange", () => {
+  const prev = route;
+  route = parseRoute(location.hash);
+  // Clear editDraft when navigating away from an edit view, so re-opening the same
+  // doc starts fresh from the saved state (no stale unsaved edits leaking through).
+  const wasEditing = (prev.view === "invoice" || prev.view === "estimate") && (prev.id === "new" || prev.action === "edit");
+  const isEditing = (route.view === "invoice" || route.view === "estimate") && (route.id === "new" || route.action === "edit");
+  if (wasEditing && !isEditing) editDraft = null;
+  render();
+});
+
+// =============================================================================
+// RENDER
+// =============================================================================
+
+function render() {
+  const root = document.getElementById("root");
+  const v = route.view;
+  let main = "";
+  if (v === "dashboard" || !v) main = viewDashboard();
+  else if (v === "invoices") main = viewInvoices();
+  else if (v === "invoice") main = viewInvoiceDetail();
+  else if (v === "estimates") main = viewEstimates();
+  else if (v === "estimate") main = viewEstimateDetail();
+  else if (v === "customers") main = viewCustomers();
+  else if (v === "items") main = viewItems();
+  else if (v === "settings") main = viewSettings();
+  else main = `<h2>Not found</h2>`;
+
+  root.innerHTML = `
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">${ICONS.bolt}</div>
+          <span>Sparky Invoice</span>
+        </div>
+        <nav class="nav" aria-label="Primary navigation">
+          ${navBtn("dashboard", "Dashboard", ICONS.dashboard)}
+          ${navBtn("invoices", "Invoices", ICONS.invoice)}
+          ${navBtn("estimates", "Estimates", ICONS.estimate)}
+          ${navBtn("customers", "Customers", ICONS.customer)}
+          ${navBtn("items", "Item Library", ICONS.item)}
+          ${navBtn("settings", "Settings", ICONS.settings)}
+        </nav>
+        <div class="sidebar-footer">
+          <button class="theme-toggle" id="theme-toggle">
+            ${state.settings.theme === "dark" ? ICONS.sun : ICONS.moon}
+            <span>${state.settings.theme === "dark" ? "Light mode" : state.settings.theme === "light" ? "Auto theme" : "Dark mode"}</span>
+          </button>
+        </div>
+      </aside>
+      <main class="main">${main}</main>
+    </div>`;
+  bind();
+}
+
+function navBtn(view, label, icon) {
+  const active = (route.view === view) || (view === "invoices" && route.view === "invoice") || (view === "estimates" && route.view === "estimate") || (!route.view && view === "dashboard");
+  return `<button data-route="${view}" class="${active ? "active" : ""}">${icon}<span>${label}</span></button>`;
+}
+
+function bind() {
+  document.querySelectorAll("[data-route]").forEach((el) =>
+    el.addEventListener("click", () => goto(el.dataset.route))
+  );
+  const tt = document.getElementById("theme-toggle");
+  if (tt) tt.addEventListener("click", cycleTheme);
+  // view-specific binders run inside view functions where needed
+}
+
+function cycleTheme() {
+  const cur = state.settings.theme || "auto";
+  const next = cur === "auto" ? "dark" : cur === "dark" ? "light" : "auto";
+  state.settings.theme = next;
+  applyTheme();
+  saveState();
+  render();
+}
+
+function applyTheme() {
+  const t = state.settings.theme || "auto";
+  if (t === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", t);
+}
+
+// =============================================================================
+// VIEWS — DASHBOARD
+// =============================================================================
+
+function viewDashboard() {
+  const now = new Date();
+  const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+
+  const invs = state.invoices.map((i) => ({ ...i, _status: deriveInvoiceStatus(i) }));
+  const outstanding = invs.filter((i) => i._status === "sent" || i._status === "overdue").reduce((s, i) => s + (i.total || 0), 0);
+  const overdue = invs.filter((i) => i._status === "overdue");
+  const paidThisMonth = invs.filter((i) => i._status === "paid" && (i.paidDate || "") >= monthStart).reduce((s, i) => s + (i.total || 0), 0);
+  const draftCount = invs.filter((i) => i._status === "draft").length;
+
+  // 6-month bar chart
+  const months = [];
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({
+      key: d.toISOString().slice(0, 7),
+      label: d.toLocaleDateString("en-US", { month: "short" }),
+      paid: 0,
+    });
+  }
+  for (const i of invs) {
+    if (i._status !== "paid" || !i.paidDate) continue;
+    const k = i.paidDate.slice(0, 7);
+    const m = months.find((mm) => mm.key === k);
+    if (m) m.paid += i.total || 0;
+  }
+  const maxPaid = Math.max(1, ...months.map((m) => m.paid));
+  const chartBars = months.map((m) => {
+    const h = Math.max(4, Math.round((m.paid / maxPaid) * 100));
+    return `<div style="display:flex;flex-direction:column;align-items:center;flex:1;min-width:0">
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;font-variant-numeric:tabular-nums">${m.paid ? "$" + Math.round(m.paid).toLocaleString() : ""}</div>
+      <div style="width:100%;max-width:48px;height:120px;display:flex;align-items:flex-end">
+        <div style="width:100%;height:${h}%;background:linear-gradient(180deg,var(--accent) 0%,var(--accent-strong) 100%);border-radius:6px 6px 2px 2px"></div>
+      </div>
+      <div style="font-size:11px;color:var(--text-soft);margin-top:6px;font-weight:500">${m.label}</div>
+    </div>`;
+  }).join("");
+
+  const recent = [...invs].sort((a, b) => (b.dateIssued || "").localeCompare(a.dateIssued || "")).slice(0, 6);
+
+  const setupNeeded = !state.settings.businessName;
+
+  const hasData = state.invoices.length || state.estimates.length || state.customers.length;
+  const lastExport = state.settings.lastExportAt;
+  const backupStale = !lastExport || (new Date(todayISO()) - new Date(lastExport)) / 86400000 > 14;
+  const backupNeeded = hasData && backupStale;
+
+  return `
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Welcome back${state.settings.ownerName ? ", " + escapeHtml(state.settings.ownerName.split(" ")[0]) : ""}</h1>
+        <p class="page-subtitle">${fmtDate(todayISO())}</p>
+      </div>
+      <div class="pill-row">
+        <button class="btn btn-primary" data-action="new-invoice">${ICONS.plus} New invoice</button>
+        <button class="btn" data-action="new-estimate">${ICONS.plus} New estimate</button>
+      </div>
+    </header>
+    ${setupNeeded ? `<div class="card card-pad" style="margin-bottom:18px;border-left:3px solid var(--accent)">
+      <h3 style="margin:0 0 6px;font-size:15px">Finish your setup</h3>
+      <p style="margin:0 0 12px;color:var(--text-soft);font-size:13px">Add your business name, license #, and contact info so they show on every invoice.</p>
+      <button class="btn btn-primary btn-sm" data-route="settings">Open settings</button>
+    </div>` : ""}
+    ${backupNeeded ? `<div class="card card-pad backup-banner" style="margin-bottom:18px;border-left:3px solid var(--warn);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <div>
+        <h3 style="margin:0 0 4px;font-size:15px">Back up your data</h3>
+        <p style="margin:0;color:var(--text-soft);font-size:13px">${lastExport ? "Last backup " + fmtDate(lastExport) + "." : "You've never backed up."} Everything lives in this browser — export a copy so you don't lose it.</p>
+      </div>
+      <button class="btn btn-sm" data-route="settings">Go to backup</button>
+    </div>` : ""}
+    <div class="stat-grid">
+      <div class="card stat">
+        <div class="stat-label">Outstanding</div>
+        <div class="stat-value">${fmtMoney(outstanding)}</div>
+        <div class="stat-sub">${invs.filter((i) => i._status === "sent" || i._status === "overdue").length} unpaid invoice(s)</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">Overdue</div>
+        <div class="stat-value" style="color:${overdue.length ? "var(--danger)" : "var(--text)"}">${overdue.length}</div>
+        <div class="stat-sub">${fmtMoney(overdue.reduce((s, i) => s + (i.total || 0), 0))} past due</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">Paid this month</div>
+        <div class="stat-value" style="color:var(--ok)">${fmtMoney(paidThisMonth)}</div>
+        <div class="stat-sub">${invs.filter((i) => i._status === "paid" && (i.paidDate || "") >= monthStart).length} invoice(s)</div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">Drafts</div>
+        <div class="stat-value">${draftCount}</div>
+        <div class="stat-sub">Not yet sent</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:18px" class="dash-grid">
+      <div class="card card-pad">
+        <h3 class="section-title">Last 6 months — paid revenue</h3>
+        <div style="display:flex;gap:6px;align-items:flex-end;height:170px;padding-top:8px">${chartBars}</div>
+      </div>
+      <div class="card card-pad">
+        <h3 class="section-title">Recent invoices</h3>
+        ${recent.length === 0 ? `<div style="color:var(--text-muted);font-size:13px">None yet. Create your first invoice above.</div>` :
+          recent.map((i) => {
+            const c = state.customers.find((c) => c.id === i.customerId);
+            return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer" data-route="invoice/${i.id}">
+              <div style="min-width:0">
+                <div style="font-weight:600;font-size:13px">${escapeHtml(c ? c.name : "Unknown customer")}</div>
+                <div style="font-size:11px;color:var(--text-muted)">INV-${i.number} · ${fmtDate(i.dateIssued)}</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;margin-left:10px">
+                <div style="font-weight:600;font-variant-numeric:tabular-nums">${fmtMoney(i.total)}</div>
+                ${statusBadge(i._status)}
+              </div>
+            </div>`;
+          }).join("")
+        }
+      </div>
+    </div>
+    <style>@media(max-width:800px){.dash-grid{grid-template-columns:1fr !important}}</style>
+  `;
+}
+
+function statusBadge(status) {
+  const map = {
+    draft: "Draft",
+    sent: "Sent",
+    paid: "Paid",
+    overdue: "Overdue",
+    accepted: "Accepted",
+    declined: "Declined",
+    converted: "Converted",
+    expired: "Expired",
+  };
+  return `<span class="badge badge-${status}">${map[status] || status}</span>`;
+}
+
+// =============================================================================
+// VIEWS — INVOICES
+// =============================================================================
+
+function viewInvoices() {
+  const list = [...state.invoices]
+    .map((i) => ({ ...i, _status: deriveInvoiceStatus(i) }))
+    .sort((a, b) => (b.dateIssued || "").localeCompare(a.dateIssued || "") || (b.number || 0) - (a.number || 0));
+
+  return `
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Invoices</h1>
+        <p class="page-subtitle">${list.length} total</p>
+      </div>
+      <button class="btn btn-primary" data-action="new-invoice">${ICONS.plus} New invoice</button>
+    </header>
+    <div class="card">
+      ${list.length === 0 ? `<div class="empty-state">
+        <h3>No invoices yet</h3>
+        <p>Click "New invoice" to bill your first job.</p>
+      </div>` : `
+      <table>
+        <thead><tr>
+          <th>#</th><th>Customer</th><th>Issued</th><th>Due</th><th class="right">Total</th><th>Status</th>
+        </tr></thead>
+        <tbody>${list.map((i) => {
+          const c = state.customers.find((c) => c.id === i.customerId);
+          return `<tr data-route="invoice/${i.id}">
+            <td style="font-weight:600">INV-${i.number}</td>
+            <td>${escapeHtml(c ? c.name : "—")}</td>
+            <td>${fmtDate(i.dateIssued)}</td>
+            <td>${fmtDate(i.dueDate)}</td>
+            <td class="right num">${fmtMoney(i.total)}</td>
+            <td>${statusBadge(i._status)}</td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>`}
+    </div>
+  `;
+}
+
+function viewInvoiceDetail() {
+  const id = route.id;
+  const isNew = id === "new";
+  let inv = isNew ? null : state.invoices.find((i) => i.id === id);
+  if (!isNew && !inv) {
+    return `<header class="page-header"><h1 class="page-title">Invoice not found</h1></header>
+      <button class="btn" data-route="invoices">← Back to invoices</button>`;
+  }
+  const editing = isNew || route.action === "edit";
+  if (editing) return viewDocEdit("invoice", inv);
+  return viewDocPaper("invoice", inv);
+}
+
+// =============================================================================
+// VIEWS — ESTIMATES
+// =============================================================================
+
+function viewEstimates() {
+  const list = [...state.estimates]
+    .map((e) => ({ ...e, _status: deriveEstimateStatus(e) }))
+    .sort((a, b) => (b.dateIssued || "").localeCompare(a.dateIssued || "") || (b.number || 0) - (a.number || 0));
+
+  return `
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Estimates</h1>
+        <p class="page-subtitle">${list.length} total · turn accepted estimates into invoices with one click</p>
+      </div>
+      <button class="btn btn-primary" data-action="new-estimate">${ICONS.plus} New estimate</button>
+    </header>
+    <div class="card">
+      ${list.length === 0 ? `<div class="empty-state">
+        <h3>No estimates yet</h3>
+        <p>Build a quote before locking in a job.</p>
+      </div>` : `
+      <table>
+        <thead><tr>
+          <th>#</th><th>Customer</th><th>Issued</th><th>Expires</th><th class="right">Total</th><th>Status</th>
+        </tr></thead>
+        <tbody>${list.map((e) => {
+          const c = state.customers.find((c) => c.id === e.customerId);
+          return `<tr data-route="estimate/${e.id}">
+            <td style="font-weight:600">EST-${e.number}</td>
+            <td>${escapeHtml(c ? c.name : "—")}</td>
+            <td>${fmtDate(e.dateIssued)}</td>
+            <td>${fmtDate(e.expiresAt)}</td>
+            <td class="right num">${fmtMoney(e.total)}</td>
+            <td>${statusBadge(e._status)}</td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>`}
+    </div>
+  `;
+}
+
+function viewEstimateDetail() {
+  const id = route.id;
+  const isNew = id === "new";
+  let est = isNew ? null : state.estimates.find((e) => e.id === id);
+  if (!isNew && !est) {
+    return `<header class="page-header"><h1 class="page-title">Estimate not found</h1></header>
+      <button class="btn" data-route="estimates">← Back to estimates</button>`;
+  }
+  const editing = isNew || route.action === "edit";
+  if (editing) return viewDocEdit("estimate", est);
+  return viewDocPaper("estimate", est);
+}
+
+// =============================================================================
+// VIEWS — DOCUMENT EDIT (invoice OR estimate)
+// =============================================================================
+
+function newDoc(kind) {
+  const today = todayISO();
+  const settings = state.settings;
+  // Reserve a number at creation time to prevent collision across concurrent drafts.
+  let number;
+  if (kind === "invoice") {
+    number = settings.nextInvoiceNumber;
+    settings.nextInvoiceNumber = number + 1;
+  } else {
+    number = settings.nextEstimateNumber;
+    settings.nextEstimateNumber = number + 1;
+  }
+  saveState();
+  if (kind === "invoice") {
+    return {
+      id: uid(),
+      number,
+      customerId: state.customers[0]?.id || "",
+      jobSiteAddress: "",
+      dateIssued: today,
+      dueDate: addDaysISO(today, parseDaysFromTerms(settings.paymentTerms)),
+      status: "draft",
+      lineItems: [newLine()],
+      taxRate: settings.defaultTaxRate,
+      terms: settings.paymentTerms,
+      jobType: settings.defaultJobType || "residential-repair",
+      notes: settings.invoiceFooterNote,
+      paymentInstructions: settings.paymentInstructions,
+      paidAmount: 0,
+      paidDate: "",
+      fromEstimateNumber: null,
+    };
+  }
+  return {
+    id: uid(),
+    number,
+    customerId: state.customers[0]?.id || "",
+    jobSiteAddress: "",
+    dateIssued: today,
+    expiresAt: addDaysISO(today, 30),
+    status: "draft",
+    lineItems: [newLine()],
+    taxRate: settings.defaultTaxRate,
+    jobType: settings.defaultJobType || "residential-repair",
+    notes: settings.estimateFooterNote,
+  };
+}
+
+function newLine() {
+  return {
+    id: uid(),
+    itemId: "",
+    description: "",
+    type: "labor",
+    qty: 1,
+    rate: state.settings.defaultHourlyRate,
+    markup: 0,
+    taxable: false,
+  };
+}
+
+let editDraft = null;
+
+function viewDocEdit(kind, existing) {
+  if (!editDraft || editDraft._for !== (existing ? existing.id : "new-" + kind)) {
+    editDraft = existing ? deepClone(existing) : newDoc(kind);
+    editDraft._for = existing ? existing.id : "new-" + kind;
+    editDraft._kind = kind;
+  }
+  const doc = editDraft;
+  const isInvoice = kind === "invoice";
+  const totals = computeTotals(doc);
+  const customer = state.customers.find((c) => c.id === doc.customerId);
+
+  const customerOptions = state.customers.map((c) => `<option value="${c.id}" ${c.id === doc.customerId ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("");
+
+  return `
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">${isInvoice ? (existing ? "Edit invoice INV-" + doc.number : "New invoice (INV-" + doc.number + ")") : (existing ? "Edit estimate EST-" + doc.number : "New estimate (EST-" + doc.number + ")")}</h1>
+        <p class="page-subtitle">${isInvoice ? "Bill for completed work." : "Quote a job before starting."}</p>
+      </div>
+      <div class="pill-row">
+        <button class="btn" data-route="${isInvoice ? "invoices" : "estimates"}">Cancel</button>
+        <button class="btn btn-primary" id="doc-save">Save ${isInvoice ? "invoice" : "estimate"}</button>
+      </div>
+    </header>
+
+    <div class="card card-pad section">
+      <h3 class="section-title">Customer & job</h3>
+      <div class="form-grid form-grid-2">
+        <div class="field-group">
+          <label>Customer</label>
+          <div style="display:flex;gap:6px">
+            <select id="f-customer" style="flex:1">
+              <option value="">— Select customer —</option>
+              ${customerOptions}
+            </select>
+            <button class="btn btn-sm" id="add-customer">${ICONS.plus} New</button>
+          </div>
+          ${customer ? `<div class="help-text">${escapeHtml(customer.contactName || "")}${customer.phone ? " · " + escapeHtml(customer.phone) : ""}${customer.email ? " · " + escapeHtml(customer.email) : ""}</div>` : ""}
+        </div>
+        <div class="field-group">
+          <label>Job site address ${customer && customer.billingAddress ? `<button class="btn btn-ghost btn-sm" id="copy-billing" style="padding:0 6px;font-size:11px;text-transform:none;letter-spacing:0">use billing address</button>` : ""}</label>
+          <textarea id="f-jobsite" placeholder="123 Main St, Nacogdoches, TX">${escapeHtml(doc.jobSiteAddress || "")}</textarea>
+        </div>
+      </div>
+      <div class="form-grid form-grid-3" style="margin-top:14px">
+        <div class="field-group">
+          <label>Date issued</label>
+          <input type="date" id="f-issued" value="${doc.dateIssued || ""}">
+        </div>
+        <div class="field-group">
+          <label>${isInvoice ? "Due date" : "Expires"}</label>
+          <input type="date" id="f-due" value="${(isInvoice ? doc.dueDate : doc.expiresAt) || ""}">
+        </div>
+        ${isInvoice ? `<div class="field-group">
+          <label>Terms</label>
+          <select id="f-terms">
+            ${["Due on receipt","Net 7","Net 15","Net 30","Net 45","Net 60"].map(t => `<option ${t === doc.terms ? "selected" : ""}>${t}</option>`).join("")}
+          </select>
+        </div>` : `<div class="field-group">
+          <label>Tax rate (%)</label>
+          <input type="number" step="0.01" id="f-taxrate" value="${doc.taxRate}">
+        </div>`}
+      </div>
+      <div class="form-grid form-grid-2" style="margin-top:14px">
+        <div class="field-group">
+          <label>Job type (affects TX sales tax)</label>
+          <select id="f-jobtype">
+            <option value="new-construction" ${doc.jobType === "new-construction" ? "selected" : ""}>New construction</option>
+            <option value="residential-repair" ${doc.jobType === "residential-repair" ? "selected" : ""}>Residential repair / remodel</option>
+            <option value="non-residential-repair" ${doc.jobType === "non-residential-repair" ? "selected" : ""}>Non-residential repair (commercial)</option>
+          </select>
+          <div class="help-text">${jobTypeHelp(doc.jobType)}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-pad section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <h3 class="section-title" style="margin:0">Line items</h3>
+        <div class="pill-row">
+          <button class="btn btn-sm" id="add-line">${ICONS.plus} Blank line</button>
+          <button class="btn btn-sm" id="pick-item">${ICONS.plus} From library</button>
+        </div>
+      </div>
+      <table class="line-items">
+        <thead><tr>
+          <th class="col-desc">Description</th>
+          <th class="col-qty">Qty / Hrs</th>
+          <th class="col-rate">Rate</th>
+          <th class="col-amt" style="text-align:right">Amount</th>
+          <th class="col-act"></th>
+        </tr></thead>
+        <tbody id="lines-body">${(doc.lineItems || []).map((line, idx) => lineRow(line, idx)).join("")}</tbody>
+      </table>
+      ${isInvoice ? `
+      <div class="form-grid form-grid-2" style="margin-top:14px">
+        <div class="field-group">
+          <label>Tax rate (%)</label>
+          <input type="number" step="0.01" id="f-taxrate" value="${doc.taxRate}" style="max-width:200px">
+          <div class="help-text">Texas: 6.25% state + local. Nacogdoches ≈ 8.25% inside city; check county for outside.</div>
+        </div>
+        <div></div>
+      </div>` : ""}
+      <div class="totals">
+        <div class="total-row"><span>Subtotal</span><span>${fmtMoney(totals.subtotal)}</span></div>
+        <div class="total-row"><span>Taxable</span><span style="color:var(--text-muted)">${fmtMoney(totals.taxable)}</span></div>
+        <div class="total-row"><span>Tax (${doc.taxRate}%)</span><span>${fmtMoney(totals.tax)}</span></div>
+        <div class="total-row grand"><span>Total</span><span>${fmtMoney(totals.total)}</span></div>
+      </div>
+    </div>
+
+    <div class="card card-pad section">
+      <h3 class="section-title">Notes${isInvoice ? " & payment" : ""}</h3>
+      <div class="form-grid ${isInvoice ? "form-grid-2" : ""}">
+        <div class="field-group">
+          <label>${isInvoice ? "Notes / warranty / terms" : "Notes / quote terms"}</label>
+          <textarea id="f-notes" rows="4">${escapeHtml(doc.notes || "")}</textarea>
+        </div>
+        ${isInvoice ? `<div class="field-group">
+          <label>Payment instructions</label>
+          <textarea id="f-payinstr" rows="4">${escapeHtml(doc.paymentInstructions || "")}</textarea>
+        </div>` : ""}
+      </div>
+    </div>
+  `;
+}
+
+function lineRow(line, idx) {
+  const amt = lineAmount(line);
+  return `
+    <tr data-line-idx="${idx}">
+      <td class="col-desc">
+        <input class="l-desc" value="${escapeHtml(line.description || "")}" placeholder="Description" />
+        <div class="row-controls">
+          <select class="l-type" style="max-width:110px;font-size:11px;padding:3px 6px">
+            <option value="labor" ${line.type === "labor" ? "selected" : ""}>Labor (hrs)</option>
+            <option value="material" ${line.type === "material" ? "selected" : ""}>Material</option>
+            <option value="flat" ${line.type === "flat" ? "selected" : ""}>Flat fee</option>
+          </select>
+          <label><input type="checkbox" class="l-tax" ${line.taxable ? "checked" : ""}> taxable</label>
+          ${line.type === "material" ? `<label>markup % <input type="number" step="1" class="l-markup" value="${line.markup || 0}" style="width:55px;padding:3px 5px"></label>` : ""}
+        </div>
+      </td>
+      <td class="col-qty"><input type="number" step="0.25" min="0" class="l-qty" value="${line.qty}"></td>
+      <td class="col-rate"><input type="number" step="0.01" min="0" class="l-rate" value="${line.rate}"></td>
+      <td class="col-amt">${fmtMoney(amt)}</td>
+      <td class="col-act"><button class="btn btn-ghost btn-icon l-del" title="Remove">${ICONS.trash}</button></td>
+    </tr>`;
+}
+
+// =============================================================================
+// VIEWS — DOCUMENT PAPER (read-only display)
+// =============================================================================
+
+function viewDocPaper(kind, doc) {
+  const isInvoice = kind === "invoice";
+  const settings = state.settings;
+  const c = state.customers.find((c) => c.id === doc.customerId);
+  const totals = computeTotals(doc);
+  const status = isInvoice ? deriveInvoiceStatus(doc) : deriveEstimateStatus(doc);
+
+  const actions = `
+    <div class="doc-actions">
+      <button class="btn" data-route="${isInvoice ? "invoices" : "estimates"}">← Back</button>
+      <button class="btn" data-route="${kind}/${doc.id}/edit">${ICONS.pencil} Edit</button>
+      <button class="btn" id="doc-print">${ICONS.print} Print / Save PDF</button>
+      <button class="btn" id="doc-duplicate">${ICONS.plus} Duplicate</button>
+      ${c && (c.email || c.phone) ? `<button class="btn" id="doc-share">${ICONS.download} Email / Text</button>` : ""}
+      ${isInvoice ? `
+        ${status !== "paid" ? `<button class="btn" id="doc-mark-sent" ${status === "sent" || status === "overdue" ? "disabled" : ""}>${status === "sent" || status === "overdue" ? "Sent ✓" : "Mark sent (I delivered it)"}</button>` : ""}
+        ${status !== "paid" ? `<button class="btn btn-primary" id="doc-mark-paid">Mark paid</button>` : `<button class="btn" id="doc-unpay">Mark unpaid</button>`}
+      ` : `
+        ${status !== "converted" ? `<button class="btn btn-primary" id="doc-convert">Convert to invoice</button>` : ""}
+        ${status === "draft" ? `<button class="btn" id="doc-mark-sent-est">Mark sent (I delivered it)</button>` : ""}
+        ${status === "sent" ? `<button class="btn" id="doc-mark-accept">Accepted</button> <button class="btn" id="doc-mark-decline">Declined</button>` : ""}
+      `}
+      <button class="btn btn-danger" id="doc-delete" style="margin-left:auto">${ICONS.trash} Delete</button>
+    </div>`;
+
+  const initials = (settings.businessName || "?").trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase() || "?";
+  const logoHtml = settings.logoDataUrl
+    ? `<img src="${escapeHtml(settings.logoDataUrl)}" alt="logo" />`
+    : `<div style="width:44px;height:44px;background:#0EA5E9;border-radius:9px;display:grid;place-items:center;color:white;font-weight:800;font-size:18px">${escapeHtml(initials)}</div>`;
+
+  return `
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">${isInvoice ? "INV-" + doc.number : "EST-" + doc.number} ${statusBadge(status)}</h1>
+        <p class="page-subtitle">${escapeHtml(c ? c.name : "No customer")} · ${fmtDate(doc.dateIssued)}${doc.jobType ? " · " + escapeHtml(jobTypeLabel(doc.jobType)) : ""}</p>
+      </div>
+    </header>
+    ${actions}
+    <div class="paper-tray">
+    <div class="invoice-paper" id="paper">
+      <div class="doc-head">
+        <div class="biz-block">
+          <div class="biz-name">${logoHtml}<span>${escapeHtml(settings.businessName || "Your Business Name")}</span></div>
+          <div class="biz-meta">
+            ${settings.ownerName ? escapeHtml(settings.ownerName) + "<br>" : ""}
+            ${settings.address ? escapeHtml(settings.address) + "<br>" : ""}
+            ${[settings.city, settings.state, settings.zip].filter(Boolean).map(escapeHtml).join(", ") || ""}<br>
+            ${settings.phone ? escapeHtml(settings.phone) + " · " : ""}${settings.email ? escapeHtml(settings.email) : ""}<br>
+            ${settings.licenseNumber ? `<strong>${escapeHtml(settings.licenseLabel || "License #")}</strong> ${escapeHtml(settings.licenseNumber)}` : ""}
+          </div>
+        </div>
+        <div class="doc-block">
+          <div class="doc-type">${isInvoice ? "INVOICE" : "ESTIMATE"}</div>
+          <div class="doc-num">${isInvoice ? "INV-" + doc.number : "EST-" + doc.number}</div>
+          <div class="doc-dates">
+            <div><strong>Issued</strong>${fmtDate(doc.dateIssued)}</div>
+            <div><strong>${isInvoice ? "Due" : "Expires"}</strong>${fmtDate(isInvoice ? doc.dueDate : doc.expiresAt)}</div>
+            ${isInvoice && doc.terms ? `<div><strong>Terms</strong>${escapeHtml(doc.terms)}</div>` : ""}
+            ${isInvoice && doc.fromEstimateNumber ? `<div class="from-est">From estimate EST-${doc.fromEstimateNumber}</div>` : ""}
+          </div>
+        </div>
+      </div>
+
+      <div class="addr-block">
+        <div>
+          <h4>Bill to</h4>
+          <div class="who">${escapeHtml(c ? c.name : "—")}</div>
+          <div class="a-meta">${c ? [c.contactName, c.billingAddress, c.phone, c.email].filter(Boolean).map(escapeHtml).join("\n") : ""}</div>
+        </div>
+        <div>
+          <h4>Job site</h4>
+          <div class="a-meta">${escapeHtml(doc.jobSiteAddress || (c ? c.billingAddress : "") || "—")}</div>
+        </div>
+      </div>
+
+      <table class="items">
+        <thead><tr>
+          <th style="width:60%">Description</th>
+          <th class="r" style="width:12%">Qty</th>
+          <th class="r" style="width:14%">Rate</th>
+          <th class="r" style="width:14%">Amount</th>
+        </tr></thead>
+        <tbody>
+          ${(doc.lineItems || []).map((line) => `
+            <tr>
+              <td class="desc">${escapeHtml(line.description || "—")}${line.type === "labor" ? "<small>Labor</small>" : line.type === "material" ? `<small>Materials${line.markup ? ` (${line.markup}% markup)` : ""}${line.taxable ? " · taxable" : ""}</small>` : `<small>Flat fee${line.taxable ? " · taxable" : ""}</small>`}</td>
+              <td class="r">${Number(line.qty).toLocaleString("en-US", { maximumFractionDigits: 2 })}${line.type === "labor" ? " hr" : ""}</td>
+              <td class="r">${fmtMoney(line.rate)}</td>
+              <td class="r">${fmtMoney(lineAmount(line))}</td>
+            </tr>`).join("")}
+        </tbody>
+      </table>
+
+      <div class="totals-block">
+        <table>
+          <tr><td class="lbl">Subtotal</td><td class="amt">${fmtMoney(totals.subtotal)}</td></tr>
+          ${totals.taxable > 0 ? `<tr><td class="lbl">Taxable amount</td><td class="amt">${fmtMoney(totals.taxable)}</td></tr>` : ""}
+          ${totals.tax > 0 ? `<tr><td class="lbl">Tax (${doc.taxRate}%)</td><td class="amt">${fmtMoney(totals.tax)}</td></tr>` : ""}
+          <tr class="grand"><td class="lbl">${isInvoice ? "Total due" : "Estimated total"}</td><td class="amt">${fmtMoney(totals.total)}</td></tr>
+          ${isInvoice && doc.paidAmount > 0 ? `<tr><td class="lbl">Paid${doc.paidDate ? " (" + fmtDate(doc.paidDate) + ")" : ""}</td><td class="amt">${fmtMoney(doc.paidAmount)}</td></tr>` : ""}
+          ${isInvoice && doc.paidAmount > 0 && doc.paidAmount < totals.total ? `<tr class="grand"><td class="lbl">Balance due</td><td class="amt">${fmtMoney(totals.total - doc.paidAmount)}</td></tr>` : ""}
+        </table>
+      </div>
+
+      ${doc.notes || (isInvoice && doc.paymentInstructions) ? `
+      <div class="notes-block">
+        ${doc.notes ? `<h4>Notes</h4><div>${nl2br(doc.notes)}</div>` : ""}
+        ${isInvoice && doc.paymentInstructions ? `<div class="pay-instr"><strong>Payment:</strong> ${nl2br(doc.paymentInstructions)}</div>` : ""}
+      </div>` : ""}
+
+      <div class="sig-block">
+        <div>
+          <div class="sig-line"></div>
+          <div class="sig-label">${isInvoice ? "Customer signature" : "Customer approval"}</div>
+        </div>
+        <div>
+          <div class="sig-line"></div>
+          <div class="sig-label">Date</div>
+        </div>
+      </div>
+
+      ${settings.isApprentice && settings.supervisingMasterName ? `<div class="super-line"><strong>Work performed under supervising electrician:</strong> ${escapeHtml(settings.supervisingMasterName)}${settings.supervisingMasterLicense ? " · TX TDLR " + escapeHtml(settings.supervisingMasterLicense) : ""}</div>` : ""}
+
+      <div class="footer">
+        ${escapeHtml(settings.businessName || "")} · ${isInvoice ? "Thank you for the work" : "We appreciate the opportunity to quote your job"}
+      </div>
+
+      ${settings.showTdlrInfo && settings.state === "TX" && settings.tdlrComplaintLine ? `<div class="tdlr-line">${escapeHtml(settings.tdlrComplaintLine)}</div>` : ""}
+    </div>
+    </div>
+  `;
+}
+
+// =============================================================================
+// VIEWS — CUSTOMERS
+// =============================================================================
+
+function viewCustomers() {
+  const list = [...state.customers].sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  return `
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Customers</h1>
+        <p class="page-subtitle">${list.length} on file</p>
+      </div>
+      <button class="btn btn-primary" id="add-customer">${ICONS.plus} Add customer</button>
+    </header>
+    <div class="card">
+      ${list.length === 0 ? `<div class="empty-state"><h3>No customers yet</h3><p>Add one to start invoicing.</p></div>` : `
+      <table>
+        <thead><tr><th>Name</th><th>Contact</th><th>Phone</th><th>Email</th><th class="right">Invoices</th><th></th></tr></thead>
+        <tbody>${list.map((c) => {
+          const ic = state.invoices.filter((i) => i.customerId === c.id).length;
+          return `<tr class="no-hover">
+            <td style="font-weight:600">${escapeHtml(c.name)}</td>
+            <td>${escapeHtml(c.contactName || "")}</td>
+            <td>${escapeHtml(c.phone || "")}</td>
+            <td>${escapeHtml(c.email || "")}</td>
+            <td class="right">${ic}</td>
+            <td style="text-align:right"><button class="btn btn-ghost btn-sm" data-edit-customer="${c.id}" aria-label="Edit ${escapeHtml(c.name)}">${ICONS.pencil}</button> <button class="btn btn-ghost btn-sm" data-del-customer="${c.id}" aria-label="Delete ${escapeHtml(c.name)}">${ICONS.trash}</button></td>
+          </tr>`;
+        }).join("")}</tbody>
+      </table>`}
+    </div>
+  `;
+}
+
+// =============================================================================
+// VIEWS — ITEMS
+// =============================================================================
+
+function viewItems() {
+  const list = [...state.items].sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+  return `
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Item Library</h1>
+        <p class="page-subtitle">${list.length} pre-built items · edit to match your rates</p>
+      </div>
+      <button class="btn btn-primary" id="add-item">${ICONS.plus} Add item</button>
+    </header>
+    <div class="card">
+      ${list.length === 0 ? `<div class="empty-state"><h3>No items yet</h3></div>` : `
+      <table>
+        <thead><tr><th>Name</th><th>Type</th><th class="right">Default qty</th><th class="right">Rate</th><th>Tax</th><th></th></tr></thead>
+        <tbody>${list.map((i) => `<tr class="no-hover">
+          <td><div style="font-weight:600">${escapeHtml(i.name)}</div><div style="color:var(--text-muted);font-size:11px">${escapeHtml(i.description || "")}</div></td>
+          <td>${i.type}</td>
+          <td class="right num">${i.defaultQty}</td>
+          <td class="right num">${fmtMoney(i.defaultPrice)}</td>
+          <td>${i.taxable ? "Taxable" : "—"}</td>
+          <td style="text-align:right"><button class="btn btn-ghost btn-sm" data-edit-item="${i.id}" aria-label="Edit ${escapeHtml(i.name)}">${ICONS.pencil}</button> <button class="btn btn-ghost btn-sm" data-del-item="${i.id}" aria-label="Delete ${escapeHtml(i.name)}">${ICONS.trash}</button></td>
+        </tr>`).join("")}</tbody>
+      </table>`}
+    </div>
+  `;
+}
+
+// =============================================================================
+// VIEWS — SETTINGS
+// =============================================================================
+
+function viewSettings() {
+  const s = state.settings;
+  return `
+    <header class="page-header">
+      <div>
+        <h1 class="page-title">Settings</h1>
+        <p class="page-subtitle">Your info, defaults, and data tools.</p>
+      </div>
+      <button class="btn btn-primary" id="save-settings">Save settings</button>
+    </header>
+
+    <div class="card card-pad section">
+      <h3 class="section-title">Business info</h3>
+      <div class="form-grid form-grid-2">
+        <div class="field-group"><label>Business name</label><input id="s-bizname" value="${escapeHtml(s.businessName)}" placeholder="e.g. Gulley Electric"></div>
+        <div class="field-group"><label>Owner name</label><input id="s-owner" value="${escapeHtml(s.ownerName)}" placeholder="Your full name"></div>
+        <div class="field-group"><label>Phone</label><input id="s-phone" value="${escapeHtml(s.phone)}" placeholder="(936) 555-1234"></div>
+        <div class="field-group"><label>Email</label><input id="s-email" value="${escapeHtml(s.email)}" placeholder="you@example.com"></div>
+      </div>
+      <div class="form-grid form-grid-3" style="margin-top:14px">
+        <div class="field-group"><label>Street address</label><input id="s-address" value="${escapeHtml(s.address)}"></div>
+        <div class="field-group"><label>City</label><input id="s-city" value="${escapeHtml(s.city)}"></div>
+        <div class="field-group"><label>State / ZIP</label>
+          <div style="display:flex;gap:6px">
+            <input id="s-state" value="${escapeHtml(s.state)}" style="max-width:60px">
+            <input id="s-zip" value="${escapeHtml(s.zip)}">
+          </div>
+        </div>
+      </div>
+      <div class="form-grid form-grid-2" style="margin-top:14px">
+        <div class="field-group"><label>License label</label><input id="s-liclabel" value="${escapeHtml(s.licenseLabel)}"></div>
+        <div class="field-group"><label>Your license / apprentice number</label><input id="s-licnum" value="${escapeHtml(s.licenseNumber)}" placeholder="As registered with TDLR"></div>
+      </div>
+      <div class="form-grid" style="margin-top:14px">
+        <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;cursor:pointer">
+          <input type="checkbox" id="s-apprentice" ${s.isApprentice ? "checked" : ""} style="width:auto">
+          I'm an apprentice working under a master / contractor
+        </label>
+        <div class="help-text" style="margin-top:0">TX TDLR rule: apprentices can't perform unsupervised work. When checked, the invoice will display your supervising electrician's name & TECL/TECR # alongside yours.</div>
+      </div>
+      <div class="form-grid form-grid-2" style="margin-top:14px" id="super-block" ${!s.isApprentice ? 'hidden' : ""}>
+        <div class="field-group"><label>Supervising electrician (name)</label><input id="s-supername" value="${escapeHtml(s.supervisingMasterName)}" placeholder="Master / contractor name"></div>
+        <div class="field-group"><label>Supervising TECL / TECR / TML #</label><input id="s-superlic" value="${escapeHtml(s.supervisingMasterLicense)}"></div>
+      </div>
+      <div class="form-grid form-grid-2" style="margin-top:14px">
+        <div class="field-group">
+          <label>Logo (optional)</label>
+          ${s.logoDataUrl ? `<div style="display:flex;align-items:center;gap:10px;margin-bottom:6px"><img src="${escapeHtml(s.logoDataUrl)}" style="max-height:50px;max-width:140px;border:1px solid var(--border);border-radius:6px;padding:4px;background:white"><button class="btn btn-ghost btn-sm" id="s-logo-clear">Remove</button></div>` : ""}
+          <input type="file" id="s-logo" accept="image/png,image/jpeg,image/svg+xml">
+          <div class="help-text">PNG/JPG/SVG, kept under 200KB. Stored in your browser only.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card card-pad section">
+      <h3 class="section-title">Defaults</h3>
+      <div class="form-grid form-grid-3">
+        <div class="field-group"><label>Install hourly rate</label><input type="number" step="1" id="s-rate" value="${s.defaultHourlyRate}"><div class="help-text">East TX apprentice typical: $65–95/hr.</div></div>
+        <div class="field-group"><label>Diagnostic hourly rate</label><input type="number" step="1" id="s-diagrate" value="${s.diagnosticHourlyRate}"><div class="help-text">Troubleshooting is usually billed higher than install.</div></div>
+        <div class="field-group"><label>Default tax rate (%)</label><input type="number" step="0.01" id="s-tax" value="${s.defaultTaxRate}"><div class="help-text">TX 6.25% state + local. Nacogdoches city ≈ 8.25%; county ≈ 6.75%.</div></div>
+      </div>
+      <div class="form-grid form-grid-3" style="margin-top:14px">
+        <div class="field-group"><label>Payment terms</label>
+          <select id="s-terms">
+            ${["Due on receipt","Net 7","Net 15","Net 30","Net 45","Net 60"].map(t => `<option ${t === s.paymentTerms ? "selected" : ""}>${t}</option>`).join("")}
+          </select>
+        </div>
+        <div class="field-group"><label>Default job type</label>
+          <select id="s-jobtype">
+            <option value="residential-repair" ${s.defaultJobType === "residential-repair" ? "selected" : ""}>Residential repair</option>
+            <option value="new-construction" ${s.defaultJobType === "new-construction" ? "selected" : ""}>New construction</option>
+            <option value="non-residential-repair" ${s.defaultJobType === "non-residential-repair" ? "selected" : ""}>Non-residential repair</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>TDLR complaint info</label>
+          <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-weight:500;color:var(--text);font-size:13px">
+            <input type="checkbox" id="s-tdlr" ${s.showTdlrInfo ? "checked" : ""} style="width:auto"> Show on invoices (TX 16 TAC 73.100)
+          </label>
+        </div>
+      </div>
+      <div class="form-grid form-grid-2" style="margin-top:14px">
+        <div class="field-group"><label>Invoice footer note</label><textarea id="s-invnote" rows="3">${escapeHtml(s.invoiceFooterNote)}</textarea></div>
+        <div class="field-group"><label>Estimate footer note</label><textarea id="s-estnote" rows="3">${escapeHtml(s.estimateFooterNote)}</textarea></div>
+      </div>
+      <div class="form-grid" style="margin-top:14px">
+        <div class="field-group"><label>Payment instructions (on every invoice)</label><textarea id="s-payinstr" rows="3">${escapeHtml(s.paymentInstructions)}</textarea></div>
+      </div>
+      <div class="form-grid form-grid-2" style="margin-top:14px">
+        <div class="field-group"><label>Next invoice #</label><input type="number" min="1" id="s-nextinv" value="${s.nextInvoiceNumber}"></div>
+        <div class="field-group"><label>Next estimate #</label><input type="number" min="1" id="s-nextest" value="${s.nextEstimateNumber}"></div>
+      </div>
+    </div>
+
+    <div class="card card-pad section">
+      <h3 class="section-title">Your data</h3>
+      <p style="color:var(--text-soft);font-size:13px;margin-top:0">All data lives in your browser. Back it up regularly — clearing browser data will erase it.</p>
+      <div class="pill-row">
+        <button class="btn" id="export-data">${ICONS.download} Export backup (JSON)</button>
+        <label class="btn" style="cursor:pointer">Import backup<input type="file" id="import-data" accept="application/json" style="display:none"></label>
+        <button class="btn btn-danger" id="reset-data">Reset everything</button>
+      </div>
+    </div>
+
+    <div class="card card-pad section" style="border:1px dashed var(--border-strong)">
+      <h3 class="section-title">About</h3>
+      <p style="font-size:13px;color:var(--text-soft);margin:0">Sparky Invoice v1.0 · single-file web app · ${state.invoices.length} invoice(s), ${state.estimates.length} estimate(s), ${state.customers.length} customer(s).</p>
+    </div>
+  `;
+}
+
+// =============================================================================
+// BINDERS / ACTIONS
+// =============================================================================
+
+function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+
+const originalBind = bind;
+bind = function () {
+  originalBind();
+
+  document.querySelectorAll("[data-action]").forEach((el) => {
+    el.addEventListener("click", () => {
+      const a = el.dataset.action;
+      if (a === "new-invoice") {
+        editDraft = null;
+        goto("invoice/new/edit");
+      } else if (a === "new-estimate") {
+        editDraft = null;
+        goto("estimate/new/edit");
+      }
+    });
+  });
+
+  // Doc list row clicks (table rows with data-route)
+  document.querySelectorAll("tr[data-route], div[data-route]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      goto(el.dataset.route);
+    });
+  });
+
+  // === Edit view bindings
+  const isEditing = (route.view === "invoice" || route.view === "estimate") && (route.id === "new" || route.action === "edit");
+  if (isEditing) bindEditView();
+
+  // === Paper view bindings
+  const isPaper = (route.view === "invoice" || route.view === "estimate") && route.id !== "new" && route.action !== "edit";
+  if (isPaper) bindPaperView();
+
+  // === Customers
+  if (route.view === "customers") {
+    document.getElementById("add-customer")?.addEventListener("click", () => openCustomerModal());
+    document.querySelectorAll("[data-edit-customer]").forEach((b) =>
+      b.addEventListener("click", () => openCustomerModal(b.dataset.editCustomer))
+    );
+    document.querySelectorAll("[data-del-customer]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const id = b.dataset.delCustomer;
+        const c = state.customers.find((c) => c.id === id);
+        const used = state.invoices.some((i) => i.customerId === id) || state.estimates.some((e) => e.customerId === id);
+        if (used) {
+          toast("Can't delete — has invoices/estimates linked", "err");
+          return;
+        }
+        confirmDialog(`Delete customer "${c?.name}"?`, () => {
+          state.customers = state.customers.filter((c) => c.id !== id);
+          saveState(); render(); toast("Customer deleted");
+        }, { danger: true, yesLabel: "Delete" });
+      })
+    );
+  }
+
+  // === Items
+  if (route.view === "items") {
+    document.getElementById("add-item")?.addEventListener("click", () => openItemModal());
+    document.querySelectorAll("[data-edit-item]").forEach((b) =>
+      b.addEventListener("click", () => openItemModal(b.dataset.editItem))
+    );
+    document.querySelectorAll("[data-del-item]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const id = b.dataset.delItem;
+        const i = state.items.find((i) => i.id === id);
+        confirmDialog(`Delete item "${i?.name}"?`, () => {
+          state.items = state.items.filter((i) => i.id !== id);
+          saveState(); render(); toast("Item deleted");
+        }, { danger: true, yesLabel: "Delete" });
+      })
+    );
+  }
+
+  // === Settings
+  if (route.view === "settings") bindSettings();
+};
+
+function bindEditView() {
+  const root = document.getElementById("root");
+  const draft = editDraft;
+  if (!draft) return;
+
+  function readField(id) { return document.getElementById(id)?.value || ""; }
+  function readNumber(id) { const v = parseFloat(document.getElementById(id)?.value); return Number.isNaN(v) ? 0 : v; }
+
+  function syncFromFields() {
+    draft.customerId = readField("f-customer");
+    draft.jobSiteAddress = readField("f-jobsite");
+    draft.dateIssued = readField("f-issued");
+    if (draft._kind === "invoice") {
+      draft.dueDate = readField("f-due");
+      draft.terms = readField("f-terms");
+      draft.paymentInstructions = readField("f-payinstr");
+    } else {
+      draft.expiresAt = readField("f-due");
+    }
+    draft.taxRate = readNumber("f-taxrate");
+    draft.notes = readField("f-notes");
+    const jt = readField("f-jobtype");
+    if (jt) draft.jobType = jt;
+  }
+
+  function syncLineFields() {
+    const rows = document.querySelectorAll("#lines-body tr[data-line-idx]");
+    rows.forEach((row) => {
+      const idx = parseInt(row.dataset.lineIdx, 10);
+      const line = draft.lineItems[idx];
+      if (!line) return;
+      line.description = row.querySelector(".l-desc")?.value || "";
+      line.type = row.querySelector(".l-type")?.value || "labor";
+      line.qty = parseFloat(row.querySelector(".l-qty")?.value) || 0;
+      line.rate = parseFloat(row.querySelector(".l-rate")?.value) || 0;
+      line.taxable = row.querySelector(".l-tax")?.checked || false;
+      const mu = row.querySelector(".l-markup");
+      if (mu) line.markup = parseFloat(mu.value) || 0;
+    });
+  }
+
+  function refreshTotalsAndAmounts() {
+    syncLineFields();
+    const totals = computeTotals(draft);
+    const rows = document.querySelectorAll("#lines-body tr[data-line-idx]");
+    rows.forEach((row) => {
+      const idx = parseInt(row.dataset.lineIdx, 10);
+      const line = draft.lineItems[idx];
+      const amtCell = row.querySelector(".col-amt");
+      if (amtCell && line) amtCell.textContent = fmtMoney(lineAmount(line));
+    });
+    // Update totals display
+    const tWrap = root.querySelector(".totals");
+    if (tWrap) {
+      tWrap.innerHTML = `
+        <div class="total-row"><span>Subtotal</span><span>${fmtMoney(totals.subtotal)}</span></div>
+        <div class="total-row"><span>Taxable</span><span style="color:var(--text-muted)">${fmtMoney(totals.taxable)}</span></div>
+        <div class="total-row"><span>Tax (${draft.taxRate}%)</span><span>${fmtMoney(totals.tax)}</span></div>
+        <div class="total-row grand"><span>Total</span><span>${fmtMoney(totals.total)}</span></div>`;
+    }
+  }
+
+  // Job type change: flip labor lines taxable for commercial repair
+  document.getElementById("f-jobtype")?.addEventListener("change", (e) => {
+    draft.jobType = e.target.value;
+    syncLineFields();
+    const taxLabor = draft.jobType === "non-residential-repair";
+    draft.lineItems.forEach((l) => {
+      if (l.type === "labor" || l.type === "flat") l.taxable = taxLabor;
+    });
+    render();
+  });
+
+  // Bind field changes
+  ["f-customer","f-jobsite","f-issued","f-due","f-terms","f-taxrate","f-notes","f-payinstr"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", () => { syncFromFields(); refreshTotalsAndAmounts(); });
+    el.addEventListener("change", () => {
+      syncFromFields();
+      // When terms change, auto-update due date
+      if (id === "f-terms" && draft._kind === "invoice") {
+        draft.dueDate = addDaysISO(draft.dateIssued, parseDaysFromTerms(draft.terms));
+        document.getElementById("f-due").value = draft.dueDate;
+      }
+      if (id === "f-issued" && draft._kind === "invoice") {
+        draft.dueDate = addDaysISO(draft.dateIssued, parseDaysFromTerms(draft.terms));
+        document.getElementById("f-due").value = draft.dueDate;
+      }
+      refreshTotalsAndAmounts();
+    });
+  });
+
+  // Customer change → refresh job-site hint
+  document.getElementById("f-customer")?.addEventListener("change", () => {
+    syncFromFields();
+    render();
+  });
+
+  document.getElementById("copy-billing")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    const cust = state.customers.find((c) => c.id === draft.customerId);
+    if (cust && cust.billingAddress) {
+      draft.jobSiteAddress = cust.billingAddress;
+      document.getElementById("f-jobsite").value = cust.billingAddress;
+    }
+  });
+
+  document.getElementById("add-customer")?.addEventListener("click", () => {
+    // Preserve in-flight edits before opening modal (so a render won't drop them).
+    syncFromFields();
+    syncLineFields();
+    openCustomerModal(null, (newCust) => {
+      draft.customerId = newCust.id;
+      render();
+    });
+  });
+
+  document.getElementById("copy-billing")?.removeEventListener?.("click", () => {});
+
+  // Line item bindings
+  function bindLineRows() {
+    document.querySelectorAll("#lines-body tr[data-line-idx]").forEach((row) => {
+      row.querySelectorAll("input, select").forEach((inp) => {
+        inp.addEventListener("input", () => refreshTotalsAndAmounts());
+        inp.addEventListener("change", () => refreshTotalsAndAmounts());
+      });
+      // Type change might need to re-render row (to show/hide markup)
+      row.querySelector(".l-type")?.addEventListener("change", (e) => {
+        const idx = parseInt(row.dataset.lineIdx, 10);
+        draft.lineItems[idx].type = e.target.value;
+        // material auto-marks taxable, labor auto-unmarks
+        if (e.target.value === "material") draft.lineItems[idx].taxable = true;
+        if (e.target.value === "labor") draft.lineItems[idx].taxable = state.settings.laborTaxableDefault || false;
+        rerenderLines();
+      });
+      row.querySelector(".l-del")?.addEventListener("click", () => {
+        const idx = parseInt(row.dataset.lineIdx, 10);
+        draft.lineItems.splice(idx, 1);
+        if (draft.lineItems.length === 0) draft.lineItems.push(newLine());
+        rerenderLines();
+      });
+    });
+  }
+
+  function rerenderLines() {
+    const tbody = document.getElementById("lines-body");
+    if (!tbody) return;
+    tbody.innerHTML = draft.lineItems.map((l, i) => lineRow(l, i)).join("");
+    bindLineRows();
+    refreshTotalsAndAmounts();
+  }
+
+  bindLineRows();
+
+  document.getElementById("add-line")?.addEventListener("click", () => {
+    draft.lineItems.push(newLine());
+    rerenderLines();
+  });
+
+  document.getElementById("pick-item")?.addEventListener("click", () => {
+    openItemPicker((item) => {
+      draft.lineItems.push({
+        id: uid(),
+        itemId: item.id,
+        description: item.name + (item.description ? " — " + item.description : ""),
+        type: item.type,
+        qty: item.defaultQty,
+        rate: item.defaultPrice,
+        markup: 0,
+        taxable: !!item.taxable,
+      });
+      rerenderLines();
+    });
+  });
+
+  document.getElementById("doc-save")?.addEventListener("click", () => {
+    syncFromFields();
+    syncLineFields();
+    if (!draft.customerId) { toast("Pick a customer first", "err"); return; }
+    if (!draft.lineItems.length || draft.lineItems.every((l) => !l.description && !l.qty)) {
+      toast("Add at least one line item", "err"); return;
+    }
+    const totals = computeTotals(draft);
+    Object.assign(draft, totals);
+    const isInvoice = draft._kind === "invoice";
+    const collection = isInvoice ? state.invoices : state.estimates;
+    const existingIdx = collection.findIndex((d) => d.id === draft.id);
+    const cleaned = deepClone(draft);
+    delete cleaned._for; delete cleaned._kind;
+    if (existingIdx >= 0) {
+      collection[existingIdx] = cleaned;
+    } else {
+      collection.push(cleaned);
+      // Number was reserved at creation time; this guarantees no decrement below current.
+      if (isInvoice) state.settings.nextInvoiceNumber = Math.max(state.settings.nextInvoiceNumber, draft.number + 1);
+      else state.settings.nextEstimateNumber = Math.max(state.settings.nextEstimateNumber, draft.number + 1);
+    }
+    saveState();
+    editDraft = null;
+    toast((isInvoice ? "Invoice" : "Estimate") + " saved");
+    goto((isInvoice ? "invoice" : "estimate") + "/" + draft.id);
+  });
+}
+
+function bindPaperView() {
+  const kind = route.view;
+  const id = route.id;
+  const isInvoice = kind === "invoice";
+  const collection = isInvoice ? state.invoices : state.estimates;
+  const doc = collection.find((d) => d.id === id);
+  if (!doc) return;
+
+  document.getElementById("doc-print")?.addEventListener("click", () => window.print());
+
+  document.getElementById("doc-share")?.addEventListener("click", () => {
+    const cust = state.customers.find((cc) => cc.id === doc.customerId);
+    if (!cust) return;
+    const totals = computeTotals(doc);
+    const subj = (isInvoice ? "Invoice INV-" : "Estimate EST-") + doc.number + " from " + (state.settings.businessName || state.settings.ownerName || "your electrician");
+    const lines = [
+      "Hi " + (cust.contactName || cust.name) + ",",
+      "",
+      isInvoice
+        ? "Attached is invoice INV-" + doc.number + " for " + fmtMoney(totals.total) + (doc.dueDate ? ", due " + fmtDate(doc.dueDate) + "." : ".")
+        : "Here's the estimate EST-" + doc.number + " we discussed — total " + fmtMoney(totals.total) + (doc.expiresAt ? ". Valid through " + fmtDate(doc.expiresAt) + "." : "."),
+      "",
+      "Please tap 'Print / Save PDF' on your end if you need a copy.",
+      "",
+      "Thanks,",
+      state.settings.ownerName || state.settings.businessName || "",
+      state.settings.phone || "",
+    ].filter(Boolean).join("\n");
+    openShareSheet(cust, subj, lines);
+  });
+
+  document.getElementById("doc-duplicate")?.addEventListener("click", () => {
+    const copy = deepClone(doc);
+    copy.id = uid();
+    copy.dateIssued = todayISO();
+    if (isInvoice) {
+      copy.number = state.settings.nextInvoiceNumber;
+      state.settings.nextInvoiceNumber++;
+      copy.dueDate = addDaysISO(copy.dateIssued, parseDaysFromTerms(copy.terms));
+      copy.status = "draft";
+      copy.paidAmount = 0;
+      copy.paidDate = "";
+      state.invoices.push(copy);
+    } else {
+      copy.number = state.settings.nextEstimateNumber;
+      state.settings.nextEstimateNumber++;
+      copy.expiresAt = addDaysISO(copy.dateIssued, 30);
+      copy.status = "draft";
+      state.estimates.push(copy);
+    }
+    saveState();
+    toast("Duplicated");
+    goto(kind + "/" + copy.id);
+  });
+
+  document.getElementById("doc-mark-sent")?.addEventListener("click", () => {
+    doc.status = "sent";
+    saveState(); render(); toast("Marked as sent");
+  });
+  document.getElementById("doc-mark-paid")?.addEventListener("click", () => {
+    doc.status = "paid";
+    doc.paidAmount = doc.total;
+    doc.paidDate = todayISO();
+    saveState(); render(); toast("Marked paid");
+  });
+  document.getElementById("doc-unpay")?.addEventListener("click", () => {
+    doc.status = "sent";
+    doc.paidAmount = 0;
+    doc.paidDate = "";
+    saveState(); render(); toast("Marked unpaid");
+  });
+
+  document.getElementById("doc-mark-sent-est")?.addEventListener("click", () => {
+    doc.status = "sent";
+    saveState(); render(); toast("Marked as sent");
+  });
+  document.getElementById("doc-mark-accept")?.addEventListener("click", () => {
+    doc.status = "accepted";
+    saveState(); render(); toast("Estimate accepted");
+  });
+  document.getElementById("doc-mark-decline")?.addEventListener("click", () => {
+    doc.status = "declined";
+    saveState(); render(); toast("Estimate declined");
+  });
+
+  document.getElementById("doc-convert")?.addEventListener("click", () => {
+    const settings = state.settings;
+    const today = todayISO();
+    const inv = {
+      id: uid(),
+      number: settings.nextInvoiceNumber,
+      customerId: doc.customerId,
+      jobSiteAddress: doc.jobSiteAddress,
+      dateIssued: today,
+      dueDate: addDaysISO(today, parseDaysFromTerms(settings.paymentTerms)),
+      status: "draft",
+      lineItems: deepClone(doc.lineItems),
+      taxRate: doc.taxRate,
+      terms: settings.paymentTerms,
+      jobType: doc.jobType || settings.defaultJobType,
+      notes: settings.invoiceFooterNote,
+      paymentInstructions: settings.paymentInstructions,
+      paidAmount: 0,
+      paidDate: "",
+      fromEstimateNumber: doc.number,
+    };
+    Object.assign(inv, computeTotals(inv));
+    state.invoices.push(inv);
+    state.settings.nextInvoiceNumber++;
+    doc.status = "converted";
+    doc.convertedToInvoiceId = inv.id;
+    saveState();
+    toast("Converted to invoice");
+    goto("invoice/" + inv.id);
+  });
+
+  document.getElementById("doc-delete")?.addEventListener("click", () => {
+    confirmDialog(`Delete this ${kind}?`, () => {
+      if (isInvoice) state.invoices = state.invoices.filter((i) => i.id !== id);
+      else state.estimates = state.estimates.filter((e) => e.id !== id);
+      saveState();
+      toast("Deleted");
+      goto(isInvoice ? "invoices" : "estimates");
+    }, { danger: true, yesLabel: "Delete" });
+  });
+}
+
+// =============================================================================
+// MODALS
+// =============================================================================
+
+function openShareSheet(cust, subject, body) {
+  const enc = encodeURIComponent;
+  const emailUrl = cust.email ? `mailto:${cust.email}?subject=${enc(subject)}&body=${enc(body)}` : "";
+  // SMS body length is limited; trim to one-line summary for sms:
+  const smsBody = body.split("\n").slice(0, 3).join(" ").slice(0, 280);
+  const smsUrl = cust.phone ? `sms:${cust.phone.replace(/[^\d+]/g, "")}?body=${enc(smsBody)}` : "";
+  const modal = document.getElementById("modal-root");
+  modal.innerHTML = `
+    <div class="modal-backdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="share-title" style="max-width:440px">
+        <div class="modal-header">
+          <h3 class="modal-title" id="share-title">Send to ${escapeHtml(cust.name)}</h3>
+          <button class="btn btn-ghost btn-icon" data-close aria-label="Close">✕</button>
+        </div>
+        <p style="color:var(--text-soft);font-size:13px;margin:0 0 14px">Opens your default email/SMS app with the message pre-filled. After it opens, come back here and tap <strong>Print / Save PDF</strong> to attach the file.</p>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${emailUrl ? `<a class="btn btn-primary" href="${emailUrl}" target="_blank" rel="noopener">Open email draft to ${escapeHtml(cust.email)}</a>` : ""}
+          ${smsUrl ? `<a class="btn" href="${smsUrl}">Open text message to ${escapeHtml(cust.phone)}</a>` : ""}
+          <button class="btn btn-ghost" data-close>Cancel</button>
+        </div>
+      </div>
+    </div>`;
+  setupModalCloseHandlers(modal);
+}
+
+function openCustomerModal(id, onSave) {
+  const existing = id ? state.customers.find((c) => c.id === id) : null;
+  const c = existing ? deepClone(existing) : { id: uid(), name: "", contactName: "", phone: "", email: "", billingAddress: "", notes: "", createdAt: todayISO() };
+  const modal = document.getElementById("modal-root");
+  modal.innerHTML = `
+    <div class="modal-backdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cust-modal-title" style="max-width:560px">
+        <div class="modal-header">
+          <h3 class="modal-title" id="cust-modal-title">${existing ? "Edit customer" : "New customer"}</h3>
+          <button class="btn btn-ghost btn-icon" data-close aria-label="Close">✕</button>
+        </div>
+        <div class="form-grid">
+          <div class="field-group"><label>Customer name *</label><input id="m-name" value="${escapeHtml(c.name)}" placeholder="Person or business name"></div>
+          <div class="form-grid form-grid-2">
+            <div class="field-group"><label>Contact name</label><input id="m-contact" value="${escapeHtml(c.contactName)}"></div>
+            <div class="field-group"><label>Phone</label><input id="m-phone" value="${escapeHtml(c.phone)}"></div>
+          </div>
+          <div class="field-group"><label>Email</label><input id="m-email" type="email" value="${escapeHtml(c.email)}"></div>
+          <div class="field-group"><label>Billing address</label><textarea id="m-addr" rows="3">${escapeHtml(c.billingAddress)}</textarea></div>
+          <div class="field-group"><label>Notes</label><textarea id="m-notes" rows="2">${escapeHtml(c.notes)}</textarea></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px">
+          <button class="btn" data-close>Cancel</button>
+          <button class="btn btn-primary" id="m-save">Save customer</button>
+        </div>
+      </div>
+    </div>`;
+  setupModalCloseHandlers(modal);
+  modal.querySelector("#m-save").addEventListener("click", () => {
+    c.name = document.getElementById("m-name").value.trim();
+    if (!c.name) { toast("Name is required", "err"); return; }
+    c.contactName = document.getElementById("m-contact").value.trim();
+    c.phone = document.getElementById("m-phone").value.trim();
+    c.email = document.getElementById("m-email").value.trim();
+    c.billingAddress = document.getElementById("m-addr").value.trim();
+    c.notes = document.getElementById("m-notes").value.trim();
+    if (existing) {
+      const idx = state.customers.findIndex((x) => x.id === c.id);
+      state.customers[idx] = c;
+    } else {
+      state.customers.push(c);
+    }
+    saveState();
+    modal.innerHTML = "";
+    toast("Customer saved");
+    if (onSave) onSave(c);
+    else render();
+  });
+  document.getElementById("m-name").focus();
+}
+
+function openItemModal(id) {
+  const existing = id ? state.items.find((i) => i.id === id) : null;
+  const it = existing ? deepClone(existing) : { id: uid(), name: "", type: "labor", defaultQty: 1, defaultPrice: state.settings.defaultHourlyRate, taxable: false, description: "" };
+  const modal = document.getElementById("modal-root");
+  modal.innerHTML = `
+    <div class="modal-backdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="item-modal-title">
+        <div class="modal-header">
+          <h3 class="modal-title" id="item-modal-title">${existing ? "Edit item" : "New item"}</h3>
+          <button class="btn btn-ghost btn-icon" data-close aria-label="Close">✕</button>
+        </div>
+        <div class="form-grid">
+          <div class="field-group"><label>Name *</label><input id="i-name" value="${escapeHtml(it.name)}"></div>
+          <div class="field-group"><label>Description</label><textarea id="i-desc" rows="2">${escapeHtml(it.description)}</textarea></div>
+          <div class="form-grid form-grid-3">
+            <div class="field-group"><label>Type</label>
+              <select id="i-type">
+                <option value="labor" ${it.type === "labor" ? "selected" : ""}>Labor (hours)</option>
+                <option value="material" ${it.type === "material" ? "selected" : ""}>Material</option>
+                <option value="flat" ${it.type === "flat" ? "selected" : ""}>Flat fee</option>
+              </select>
+            </div>
+            <div class="field-group"><label>Default qty</label><input type="number" step="0.25" id="i-qty" value="${it.defaultQty}"></div>
+            <div class="field-group"><label>Rate ($)</label><input type="number" step="0.01" id="i-price" value="${it.defaultPrice}"></div>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;margin-top:4px">
+            <input type="checkbox" id="i-tax" ${it.taxable ? "checked" : ""} style="width:auto"> Taxable by default
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:18px">
+          <button class="btn" data-close>Cancel</button>
+          <button class="btn btn-primary" id="i-save">Save item</button>
+        </div>
+      </div>
+    </div>`;
+  setupModalCloseHandlers(modal);
+  modal.querySelector("#i-save").addEventListener("click", () => {
+    it.name = document.getElementById("i-name").value.trim();
+    if (!it.name) { toast("Name required", "err"); return; }
+    it.description = document.getElementById("i-desc").value.trim();
+    it.type = document.getElementById("i-type").value;
+    it.defaultQty = parseFloat(document.getElementById("i-qty").value) || 0;
+    it.defaultPrice = parseFloat(document.getElementById("i-price").value) || 0;
+    it.taxable = document.getElementById("i-tax").checked;
+    if (existing) {
+      const idx = state.items.findIndex((x) => x.id === it.id);
+      state.items[idx] = it;
+    } else state.items.push(it);
+    saveState();
+    modal.innerHTML = "";
+    render();
+    toast("Item saved");
+  });
+  document.getElementById("i-name").focus();
+}
+
+function openItemPicker(onPick) {
+  const modal = document.getElementById("modal-root");
+  const list = [...state.items].sort((a, b) => a.name.localeCompare(b.name));
+  let addedCount = 0;
+  modal.innerHTML = `
+    <div class="modal-backdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-labelledby="pick-title" style="max-width:600px">
+        <div class="modal-header">
+          <h3 class="modal-title" id="pick-title">Pick from library</h3>
+          <button class="btn btn-ghost btn-icon" data-close aria-label="Close">✕</button>
+        </div>
+        <label for="pick-search" class="sr-only" style="position:absolute;left:-9999px">Search items</label>
+        <input id="pick-search" type="search" placeholder="Search items..." style="margin-bottom:10px">
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Tap to add. Picker stays open — add as many as you need.</div>
+        <div id="pick-list" style="max-height:50vh;overflow:auto;display:flex;flex-direction:column;gap:6px">
+          ${list.map((it) => itemPickRow(it)).join("")}
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)">
+          <span id="pick-count" style="font-size:12px;color:var(--text-muted)">Nothing added yet</span>
+          <button class="btn btn-primary" data-close>Done</button>
+        </div>
+      </div>
+    </div>`;
+  setupModalCloseHandlers(modal);
+  function updateCount() {
+    const el = document.getElementById("pick-count");
+    if (el) el.textContent = addedCount === 0 ? "Nothing added yet" : `Added ${addedCount} item${addedCount === 1 ? "" : "s"}`;
+  }
+  document.getElementById("pick-search").addEventListener("input", (e) => {
+    const q = e.target.value.toLowerCase();
+    const filtered = list.filter((i) => (i.name + " " + (i.description || "")).toLowerCase().includes(q));
+    document.getElementById("pick-list").innerHTML = filtered.length === 0
+      ? `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px">No matches</div>`
+      : filtered.map((it) => itemPickRow(it)).join("");
+    bindPickRows();
+  });
+  function bindPickRows() {
+    document.querySelectorAll("[data-pick]").forEach((b) =>
+      b.addEventListener("click", () => {
+        const it = state.items.find((x) => x.id === b.dataset.pick);
+        if (!it) return;
+        onPick(it);
+        addedCount++;
+        // Visual feedback: brief highlight
+        b.style.background = "var(--accent-soft)";
+        b.style.borderColor = "var(--accent)";
+        setTimeout(() => { b.style.background = ""; b.style.borderColor = ""; }, 300);
+        updateCount();
+      })
+    );
+  }
+  bindPickRows();
+  setTimeout(() => document.getElementById("pick-search")?.focus(), 30);
+}
+
+function setupModalCloseHandlers(modal) {
+  function close() {
+    modal.innerHTML = "";
+    document.removeEventListener("keydown", esc);
+  }
+  function esc(e) { if (e.key === "Escape") close(); }
+  document.addEventListener("keydown", esc);
+  const backdrop = modal.querySelector(".modal-backdrop");
+  if (backdrop) {
+    backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(); });
+  }
+  modal.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", close));
+}
+
+function itemPickRow(it) {
+  return `<button data-pick="${it.id}" style="text-align:left;background:var(--bg-soft);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;color:var(--text)">
+    <div style="min-width:0">
+      <div style="font-weight:600;font-size:13px">${escapeHtml(it.name)}</div>
+      <div style="font-size:11px;color:var(--text-muted)">${escapeHtml(it.description || "")} · ${it.type}${it.taxable ? " · taxable" : ""}</div>
+    </div>
+    <div style="text-align:right;flex-shrink:0;font-variant-numeric:tabular-nums">
+      <div style="font-weight:600;font-size:13px">${fmtMoney(it.defaultPrice)}</div>
+      <div style="font-size:11px;color:var(--text-muted)">qty ${it.defaultQty}</div>
+    </div>
+  </button>`;
+}
+
+// =============================================================================
+// SETTINGS BINDERS
+// =============================================================================
+
+function bindSettings() {
+  const fields = [
+    ["s-bizname", "businessName"], ["s-owner", "ownerName"], ["s-phone", "phone"], ["s-email", "email"],
+    ["s-address", "address"], ["s-city", "city"], ["s-state", "state"], ["s-zip", "zip"],
+    ["s-liclabel", "licenseLabel"], ["s-licnum", "licenseNumber"],
+    ["s-apprentice", "isApprentice", "bool"],
+    ["s-supername", "supervisingMasterName"], ["s-superlic", "supervisingMasterLicense"],
+    ["s-rate", "defaultHourlyRate", "number"], ["s-diagrate", "diagnosticHourlyRate", "number"],
+    ["s-tax", "defaultTaxRate", "number"],
+    ["s-terms", "paymentTerms"], ["s-jobtype", "defaultJobType"],
+    ["s-tdlr", "showTdlrInfo", "bool"],
+    ["s-invnote", "invoiceFooterNote"], ["s-estnote", "estimateFooterNote"],
+    ["s-payinstr", "paymentInstructions"],
+    ["s-nextinv", "nextInvoiceNumber", "number"], ["s-nextest", "nextEstimateNumber", "number"],
+  ];
+
+  // Show/hide supervising block live based on apprentice checkbox
+  document.getElementById("s-apprentice")?.addEventListener("change", (e) => {
+    const block = document.getElementById("super-block");
+    if (block) {
+      if (e.target.checked) block.removeAttribute("hidden");
+      else block.setAttribute("hidden", "");
+    }
+  });
+
+  document.getElementById("save-settings")?.addEventListener("click", () => {
+    for (const [id, key, kind] of fields) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      let v;
+      if (kind === "bool") v = el.checked;
+      else if (kind === "number") v = parseFloat(el.value) || 0;
+      else v = el.value;
+      state.settings[key] = v;
+    }
+    saveState();
+    toast("Settings saved");
+    render();
+  });
+
+  document.getElementById("s-logo")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 200 * 1024) {
+      toast("Logo must be under 200KB", "err");
+      e.target.value = "";
+      return;
+    }
+    if (!/^image\/(png|jpeg|jpg|gif|webp)$/i.test(file.type)) {
+      toast("Logo must be PNG, JPG, GIF, or WEBP", "err");
+      e.target.value = "";
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result;
+      if (!isSafeLogoDataUrl(dataUrl)) {
+        toast("Logo data invalid", "err");
+        return;
+      }
+      state.settings.logoDataUrl = dataUrl;
+      saveState();
+      render();
+      toast("Logo saved");
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("s-logo-clear")?.addEventListener("click", () => {
+    state.settings.logoDataUrl = "";
+    saveState(); render();
+  });
+
+  document.getElementById("export-data")?.addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `sparky-invoice-backup-${todayISO()}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    state.settings.lastExportAt = todayISO();
+    saveState();
+    toast("Backup downloaded");
+  });
+
+  document.getElementById("import-data")?.addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const incoming = JSON.parse(reader.result);
+        if (!incoming || typeof incoming !== "object") throw new Error("Invalid shape");
+        // Schema validation: arrays must be arrays, settings must be object.
+        for (const key of ["customers", "items", "invoices", "estimates"]) {
+          if (incoming[key] != null && !Array.isArray(incoming[key])) throw new Error(key + " must be an array");
+        }
+        if (incoming.settings != null && typeof incoming.settings !== "object") throw new Error("settings must be an object");
+        // Sanitize logo data URL on import to block tracking/exfil URLs.
+        if (incoming.settings && incoming.settings.logoDataUrl && !isSafeLogoDataUrl(incoming.settings.logoDataUrl)) {
+          incoming.settings.logoDataUrl = "";
+        }
+        confirmDialog("Import will replace all current data. Continue?", () => {
+          state = Object.assign(defaultState(), incoming, {
+            settings: Object.assign(defaultState().settings, incoming.settings || {}),
+          });
+          saveState();
+          applyTheme();
+          render();
+          toast("Backup imported");
+        }, { danger: true, yesLabel: "Replace" });
+      } catch (err) {
+        toast("Invalid backup file: " + err.message, "err");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  document.getElementById("reset-data")?.addEventListener("click", () => {
+    confirmDialog("Erase everything? This deletes all invoices, estimates, customers, and items, and restores defaults.", () => {
+      state = defaultState();
+      saveState();
+      applyTheme();
+      render();
+      toast("Reset complete");
+    }, { danger: true, yesLabel: "Erase everything" });
+  });
+}
+
+// =============================================================================
+// BOOT
+// =============================================================================
+
+applyTheme();
+render();
+</script>
+</body>
+</html>
